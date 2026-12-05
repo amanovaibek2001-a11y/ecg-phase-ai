@@ -6,3 +6,5 @@
 - Проверка окружения: `scripts/check_environment.py`, `tests/unit/test_environment.py`.
 - Конфигурация (шаг 1.3): `ecg_phase_ai.config` (dataclass-валидация, загрузка YAML, пользовательские переопределения),
   файлы `configs/{system,signal,streaming,storage,ui}.yaml`, `scripts/show_config.py`, `tests/unit/test_config.py`.
+- Хранилище (шаг 1.4): `ecg_phase_ai.storage` (схема SQLite версии 1, WAL, очередь команд UI -> движок, снимок live_state),
+  `ecg_phase_ai.utils.utc_now_iso`, `scripts/init_db.py`, `tests/unit/test_storage.py`.
