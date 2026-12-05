@@ -1,0 +1,3 @@
+database_path: data/ecg_phase_ai.db
+wal_mode: true
+busy_timeout_ms: 5000

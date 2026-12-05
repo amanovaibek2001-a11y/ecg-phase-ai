@@ -1,0 +1,5 @@
+# Device, threads, seed, logging. GPU is optional (SRS 2.2).
+device: auto        # auto | cpu | cuda
+torch_threads: null # null = PyTorch default; tuned after latency measurements (Exp. 7)
+seed: 42
+log_level: INFO     # DEBUG | INFO | WARNING | ERROR

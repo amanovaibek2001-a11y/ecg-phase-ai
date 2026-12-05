@@ -1,0 +1,4 @@
+sampling_rate_hz: 360.0   # SRS 4.3 default
+context_cycles: 5         # development start value; Exp. 4 compares 1 / 5 / 10
+calibration_cycles_min: 5 # SRS 8.3
+calibration_cycles_max: 10

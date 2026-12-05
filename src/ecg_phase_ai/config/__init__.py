@@ -1,1 +1,25 @@
-"""Module 'config' (see docs/ARCHITECTURE.md, section 3). Status: not implemented."""
+"""Configuration loading and validation (see docs/ARCHITECTURE.md, section 12)."""
+
+from .loader import config_to_dict, default_config_dir, load_config
+from .schema import (
+    AppConfig,
+    ConfigError,
+    SignalConfig,
+    StorageConfig,
+    StreamingConfig,
+    SystemConfig,
+    UIConfig,
+)
+
+__all__ = [
+    "AppConfig",
+    "ConfigError",
+    "SignalConfig",
+    "StorageConfig",
+    "StreamingConfig",
+    "SystemConfig",
+    "UIConfig",
+    "config_to_dict",
+    "default_config_dir",
+    "load_config",
+]

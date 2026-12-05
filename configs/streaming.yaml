@@ -1,0 +1,3 @@
+chunk_ms: 50.0        # architecture range 20-100 ms
+ring_buffer_s: 30.0   # architecture range 30-60 s
+playback_speed: 1.0
