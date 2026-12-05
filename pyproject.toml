@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecg-phase-ai"
+version = "0.1.0"
+description = "Research prototype: real-time ECG anomaly detection with phase-based features (not a medical device)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "pandas>=2.2",
+    "matplotlib>=3.8",
+    "scikit-learn>=1.4",
+    "wfdb>=4.1",
+    "streamlit>=1.40",
+    "plotly>=5.20",
+    "pyyaml>=6.0",
+    "psutil>=5.9",
+]
+# PyTorch is installed separately (CUDA build from the PyTorch index), see README.md.
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+gpu-monitoring = ["nvidia-ml-py>=12.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

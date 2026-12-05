@@ -1,0 +1,32 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.idea/
+.vscode/
+
+# local databases
+*.db
+*.db-wal
+*.db-shm
+
+# large / regenerated data (keep folder markers)
+data/raw/*
+data/generated/*
+data/processed/*
+data/datasets/*
+!data/raw/.gitkeep
+!data/generated/.gitkeep
+!data/processed/.gitkeep
+!data/datasets/.gitkeep
+
+# model weights and experiment outputs
+models/checkpoints/*
+models/production/*
+!models/checkpoints/.gitkeep
+!models/production/.gitkeep
+experiments/results/*
+experiments/logs/*
+!experiments/results/.gitkeep
+!experiments/logs/.gitkeep
