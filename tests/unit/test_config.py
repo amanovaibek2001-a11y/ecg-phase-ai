@@ -63,6 +63,9 @@ def test_unknown_override_section_is_rejected(tmp_path):
         ("signal.yaml", "calibration_cycles_min: 11\ncalibration_cycles_max: 10\n"),
         ("storage.yaml", "wal_mode: maybe\n"),
         ("ui.yaml", "refresh_interval_ms: 10\n"),
+        ("generator.yaml", "heart_rate_bpm: 500\n"),
+        ("generator.yaml", "qrs_amplitude_scale: 0\n"),
+        ("generator.yaml", "internal_factor: 0\n"),
     ],
 )
 def test_invalid_values_are_rejected(tmp_path, filename, text):

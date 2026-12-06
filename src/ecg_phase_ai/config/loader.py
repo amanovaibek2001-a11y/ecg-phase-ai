@@ -11,6 +11,7 @@ import yaml
 from .schema import (
     AppConfig,
     ConfigError,
+    GeneratorConfig,
     SignalConfig,
     StorageConfig,
     StreamingConfig,
@@ -25,6 +26,7 @@ SECTIONS: dict[str, tuple[str, type]] = {
     "streaming": ("streaming.yaml", StreamingConfig),
     "storage": ("storage.yaml", StorageConfig),
     "ui": ("ui.yaml", UIConfig),
+    "generator": ("generator.yaml", GeneratorConfig),
 }
 
 

@@ -12,3 +12,8 @@
   `ecg_phase_ai.streaming._prototype` (ВРЕМЕННЫЙ, тестовый синус, не ЭКГ), `resolve_database_path`, интеграционные тесты.
 - Шаг 1.6: кнопки прототипа обновляются автоматически (внутри fragment); документы Phase 0 обновлены по итогам фазы
   (статусы TD-12, TD-13, TD-17, запись TD-18, реестр рисков R-11, R-15, R-27, R-28, отчёт по фазе в DEVELOPMENT_ROADMAP).
+
+## Phase 2 — ECG Generator (в работе)
+- Шаг 2.1: ядро ECGSYN-подобной модели (`ecg_phase_ai.generator`: `Morphology`, `simulate_ecg`, `generate_normal_ecg`),
+  секция конфигурации `generator` (`configs/generator.yaml`), `scripts/plot_ecg.py`, `tests/unit/test_generator_core.py`.
+  Уравнения и параметры сверены с авторской заметкой McSharry & Clifford (arXiv physics/0406017).

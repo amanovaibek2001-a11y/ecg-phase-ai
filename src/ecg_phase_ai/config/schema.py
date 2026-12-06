@@ -37,6 +37,24 @@ def _check_positive_number(name: str, value: object) -> None:
         raise ConfigError(f"'{name}' must be > 0, got {value}")
 
 
+def _check_range(
+    name: str,
+    value: object,
+    *,
+    minimum: float | None = None,
+    maximum: float | None = None,
+    strictly_above: float | None = None,
+) -> None:
+    if not _is_number(value) or not math.isfinite(value):  # type: ignore[arg-type]
+        raise ConfigError(f"'{name}' must be a finite number, got {value!r}")
+    if minimum is not None and value < minimum:  # type: ignore[operator]
+        raise ConfigError(f"'{name}' must be >= {minimum}, got {value}")
+    if maximum is not None and value > maximum:  # type: ignore[operator]
+        raise ConfigError(f"'{name}' must be <= {maximum}, got {value}")
+    if strictly_above is not None and value <= strictly_above:  # type: ignore[operator]
+        raise ConfigError(f"'{name}' must be > {strictly_above}, got {value}")
+
+
 def _check_bool(name: str, value: object) -> None:
     if not isinstance(value, bool):
         raise ConfigError(f"'{name}' must be true or false, got {value!r}")
@@ -133,6 +151,34 @@ class UIConfig:
 
 
 @dataclass(frozen=True)
+class GeneratorConfig:
+    """configs/generator.yaml: ECGSYN-style generator, normal rhythm (SRS 4.3).
+
+    Scales are relative to the model defaults (1.0 = McSharry et al., 2003, Table 1).
+    Anomaly and artifact parameters are added in the steps that implement them.
+    """
+
+    heart_rate_bpm: float = 60.0
+    p_amplitude_scale: float = 1.0
+    qrs_amplitude_scale: float = 1.0
+    t_amplitude_scale: float = 1.0
+    width_scale: float = 1.0
+    r_amplitude: float = 1.0  # output units: R-peak height of the nominal beat (about 1 mV)
+    internal_factor: int = 4  # internal integration rate = factor * sampling rate
+    warmup_s: float = 10.0  # discarded start-up time (the model relaxes with a ~1 s time constant)
+
+    def __post_init__(self) -> None:
+        _check_range("heart_rate_bpm", self.heart_rate_bpm, minimum=20.0, maximum=250.0)
+        _check_range("p_amplitude_scale", self.p_amplitude_scale, minimum=0.0)
+        _check_range("qrs_amplitude_scale", self.qrs_amplitude_scale, strictly_above=0.0)
+        _check_range("t_amplitude_scale", self.t_amplitude_scale, minimum=0.0)
+        _check_range("width_scale", self.width_scale, strictly_above=0.0)
+        _check_range("r_amplitude", self.r_amplitude, strictly_above=0.0)
+        _check_int("internal_factor", self.internal_factor, minimum=1)
+        _check_range("warmup_s", self.warmup_s, minimum=0.0)
+
+
+@dataclass(frozen=True)
 class AppConfig:
     """All configuration sections together."""
 
@@ -141,3 +187,4 @@ class AppConfig:
     streaming: StreamingConfig
     storage: StorageConfig
     ui: UIConfig
+    generator: GeneratorConfig

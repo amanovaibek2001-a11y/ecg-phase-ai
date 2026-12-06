@@ -4,6 +4,7 @@ from .loader import config_to_dict, default_config_dir, load_config
 from .schema import (
     AppConfig,
     ConfigError,
+    GeneratorConfig,
     SignalConfig,
     StorageConfig,
     StreamingConfig,
@@ -14,6 +15,7 @@ from .schema import (
 __all__ = [
     "AppConfig",
     "ConfigError",
+    "GeneratorConfig",
     "SignalConfig",
     "StorageConfig",
     "StreamingConfig",

@@ -1,0 +1,10 @@
+# Synthetic ECG generator (ECGSYN-style model, McSharry et al., 2003).
+# Scales are relative to the model defaults: 1.0 = unchanged.
+heart_rate_bpm: 60.0
+p_amplitude_scale: 1.0
+qrs_amplitude_scale: 1.0
+t_amplitude_scale: 1.0
+width_scale: 1.0
+r_amplitude: 1.0     # output units: R-peak height of the nominal beat (about 1 mV)
+internal_factor: 4   # internal integration rate = factor * sampling rate
+warmup_s: 10.0       # discarded start-up transient
