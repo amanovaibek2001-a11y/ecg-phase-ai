@@ -1,4 +1,4 @@
-"""Normal rhythm with constant heart rate (step 2.1). Heart-rate variability comes in step 2.2."""
+"""Normal rhythm: constant (step 2.1) or with RR variability (step 2.2)."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import numpy as np
 from ecg_phase_ai.config import AppConfig
 
 from .ecgsyn import EcgSimulation, GeneratorError, Morphology, simulate_ecg
+from .rhythm import rr_plan
 
 
 def constant_rr_plan(heart_rate_bpm: float, duration_s: float) -> np.ndarray:
@@ -25,11 +26,31 @@ def generate_normal_ecg(
     config: AppConfig,
     duration_s: float,
     heart_rate_bpm: float | None = None,
+    *,
+    seed: int | None = None,
+    hr_std_bpm: float | None = None,
 ) -> EcgSimulation:
-    """Normal ECG of exactly `duration_s` seconds, parameters from configs/generator.yaml."""
+    """Normal ECG of exactly `duration_s` seconds, parameters from configs/generator.yaml.
+
+    `seed` (default: system.seed) fixes the RR variability: the same seed gives the same signal.
+    """
     g = config.generator
     hr = g.heart_rate_bpm if heart_rate_bpm is None else heart_rate_bpm
+    std = g.hr_std_bpm if hr_std_bpm is None else hr_std_bpm
+    seed = config.system.seed if seed is None else seed
     fs = config.signal.sampling_rate_hz
+
+    plan = rr_plan(
+        seed,
+        duration_s,
+        hr,
+        std,
+        lf_hz=g.hrv_lf_hz,
+        hf_hz=g.hrv_hf_hz,
+        lf_sigma_hz=g.hrv_lf_sigma_hz,
+        hf_sigma_hz=g.hrv_hf_sigma_hz,
+        lf_hf_ratio=g.hrv_lf_hf_ratio,
+    )
     morphology = Morphology.default(
         hr,
         p_scale=g.p_amplitude_scale,
@@ -38,7 +59,7 @@ def generate_normal_ecg(
         width_scale=g.width_scale,
     )
     simulation = simulate_ecg(
-        constant_rr_plan(hr, duration_s),
+        plan,
         morphology,
         fs=fs,
         internal_factor=g.internal_factor,

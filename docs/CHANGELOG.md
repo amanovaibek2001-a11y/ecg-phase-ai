@@ -17,3 +17,6 @@
 - Шаг 2.1: ядро ECGSYN-подобной модели (`ecg_phase_ai.generator`: `Morphology`, `simulate_ecg`, `generate_normal_ecg`),
   секция конфигурации `generator` (`configs/generator.yaml`), `scripts/plot_ecg.py`, `tests/unit/test_generator_core.py`.
   Уравнения и параметры сверены с авторской заметкой McSharry & Clifford (arXiv physics/0406017).
+- Шаг 2.2: вариабельность ритма (`generator.rhythm`: `rr_spectrum`, `rr_series`, `rr_plan`, `rr_summary`), бимодальный спектр RR
+  по McSharry et al. (2003), параметры `hr_std_bpm`, `hrv_*` в `configs/generator.yaml`, `tests/unit/test_rhythm.py`;
+  `generate_normal_ecg(..., seed=, hr_std_bpm=)`; `scripts/plot_ecg.py` показывает RR-интервалы записи.

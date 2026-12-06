@@ -21,7 +21,8 @@ from ecg_phase_ai.generator.ecgsyn import _integrate_z, _phase_knots
 
 @pytest.fixture(scope="module")
 def cfg(tmp_path_factory):
-    return load_config(tmp_path_factory.mktemp("empty"))  # defaults only
+    # regular rhythm (hr_std_bpm = 0): these tests check the model core, variability is tested separately
+    return load_config(tmp_path_factory.mktemp("empty"), overrides={"generator": {"hr_std_bpm": 0.0}})
 
 
 # ---------- model constants (Table 1 of McSharry et al., 2003) ----------
@@ -62,7 +63,7 @@ def test_exact_length(cfg, duration):
 
 
 def test_other_sampling_rate():
-    cfg250 = load_config(overrides={"signal": {"sampling_rate_hz": 250.0}})
+    cfg250 = load_config(overrides={"signal": {"sampling_rate_hz": 250.0}, "generator": {"hr_std_bpm": 0.0}})
     sim = generate_normal_ecg(cfg250, 6.0)
     assert sim.fs == 250.0
     assert len(sim.signal) == 1500

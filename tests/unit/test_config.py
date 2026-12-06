@@ -66,6 +66,8 @@ def test_unknown_override_section_is_rejected(tmp_path):
         ("generator.yaml", "heart_rate_bpm: 500\n"),
         ("generator.yaml", "qrs_amplitude_scale: 0\n"),
         ("generator.yaml", "internal_factor: 0\n"),
+        ("generator.yaml", "hr_std_bpm: -1\n"),
+        ("generator.yaml", "hrv_lf_hf_ratio: 0\n"),
     ],
 )
 def test_invalid_values_are_rejected(tmp_path, filename, text):

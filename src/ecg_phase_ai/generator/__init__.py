@@ -11,6 +11,7 @@ from .ecgsyn import (
     simulate_ecg,
 )
 from .normal import constant_rr_plan, generate_normal_ecg
+from .rhythm import rr_plan, rr_series, rr_spectrum, rr_summary
 
 __all__ = [
     "BASE_A",
@@ -22,5 +23,9 @@ __all__ = [
     "constant_rr_plan",
     "generate_normal_ecg",
     "hr_modulation",
+    "rr_plan",
+    "rr_series",
+    "rr_spectrum",
+    "rr_summary",
     "simulate_ecg",
 ]

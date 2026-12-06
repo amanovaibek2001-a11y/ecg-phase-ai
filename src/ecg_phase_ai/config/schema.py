@@ -166,6 +166,13 @@ class GeneratorConfig:
     r_amplitude: float = 1.0  # output units: R-peak height of the nominal beat (about 1 mV)
     internal_factor: int = 4  # internal integration rate = factor * sampling rate
     warmup_s: float = 10.0  # discarded start-up time (the model relaxes with a ~1 s time constant)
+    # RR variability (McSharry et al., 2003): bimodal spectrum = Mayer waves (LF) + respiration (HF)
+    hr_std_bpm: float = 1.0  # 0 = perfectly regular rhythm
+    hrv_lf_hz: float = 0.1
+    hrv_hf_hz: float = 0.25
+    hrv_lf_sigma_hz: float = 0.1
+    hrv_hf_sigma_hz: float = 0.1
+    hrv_lf_hf_ratio: float = 0.5  # power ratio sigma1^2 / sigma2^2 of the two Gaussians
 
     def __post_init__(self) -> None:
         _check_range("heart_rate_bpm", self.heart_rate_bpm, minimum=20.0, maximum=250.0)
@@ -176,6 +183,9 @@ class GeneratorConfig:
         _check_range("r_amplitude", self.r_amplitude, strictly_above=0.0)
         _check_int("internal_factor", self.internal_factor, minimum=1)
         _check_range("warmup_s", self.warmup_s, minimum=0.0)
+        _check_range("hr_std_bpm", self.hr_std_bpm, minimum=0.0, maximum=30.0)
+        for name in ("hrv_lf_hz", "hrv_hf_hz", "hrv_lf_sigma_hz", "hrv_hf_sigma_hz", "hrv_lf_hf_ratio"):
+            _check_range(name, getattr(self, name), strictly_above=0.0)
 
 
 @dataclass(frozen=True)

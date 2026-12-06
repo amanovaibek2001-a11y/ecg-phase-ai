@@ -8,3 +8,11 @@ width_scale: 1.0
 r_amplitude: 1.0     # output units: R-peak height of the nominal beat (about 1 mV)
 internal_factor: 4   # internal integration rate = factor * sampling rate
 warmup_s: 10.0       # discarded start-up transient
+
+# RR variability: bimodal spectrum, Mayer waves (LF) + respiratory sinus arrhythmia (HF)
+hr_std_bpm: 1.0        # standard deviation of the heart rate; 0 = perfectly regular rhythm
+hrv_lf_hz: 0.1
+hrv_hf_hz: 0.25
+hrv_lf_sigma_hz: 0.1
+hrv_hf_sigma_hz: 0.1
+hrv_lf_hf_ratio: 0.5   # power ratio of the two Gaussians
