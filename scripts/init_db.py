@@ -3,8 +3,8 @@
 import sys
 from pathlib import Path
 
-from ecg_phase_ai.config import ConfigError, default_config_dir, load_config
-from ecg_phase_ai.storage import SCHEMA_VERSION, open_database
+from ecg_phase_ai.config import ConfigError, load_config
+from ecg_phase_ai.storage import SCHEMA_VERSION, open_database, resolve_database_path
 
 
 def main() -> int:
@@ -13,7 +13,7 @@ def main() -> int:
     except ConfigError as exc:
         print(f"CONFIG ERROR: {exc}")
         return 1
-    db_path = default_config_dir().parent / config.storage.database_path
+    db_path = resolve_database_path(config.storage)
     conn = open_database(db_path, config.storage)
     tables = [
         r["name"]

@@ -1,6 +1,12 @@
 """SQLite storage layer (see docs/ARCHITECTURE.md, section 9)."""
 
-from .database import StorageError, initialize_schema, open_database, write_transaction
+from .database import (
+    StorageError,
+    initialize_schema,
+    open_database,
+    resolve_database_path,
+    write_transaction,
+)
 from .repository import (
     KNOWN_COMMANDS,
     Command,
@@ -20,5 +26,6 @@ __all__ = [
     "StorageError",
     "initialize_schema",
     "open_database",
+    "resolve_database_path",
     "write_transaction",
 ]

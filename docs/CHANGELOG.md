@@ -1,10 +1,14 @@
 # CHANGELOG
 
-## Unreleased (Phase 1, в работе)
-- Окружение: Python 3.11.9, PyTorch с CUDA, библиотеки из requirements.txt.
-- Каркас проекта (структура каталогов, пакет `ecg_phase_ai`, `pyproject.toml`, `.gitignore`).
+## Phase 1 — Environment Setup (выполнена, ожидает подтверждения)
+- Окружение: Python 3.11.9, PyTorch 2.15.0+cu134 (GPU работает), библиотеки зафиксированы в `requirements.txt`.
+- Каркас проекта: структура каталогов, пакет `ecg_phase_ai`, `pyproject.toml`, `.gitignore`.
 - Проверка окружения: `scripts/check_environment.py`, `tests/unit/test_environment.py`.
 - Конфигурация (шаг 1.3): `ecg_phase_ai.config` (dataclass-валидация, загрузка YAML, пользовательские переопределения),
   файлы `configs/{system,signal,streaming,storage,ui}.yaml`, `scripts/show_config.py`, `tests/unit/test_config.py`.
 - Хранилище (шаг 1.4): `ecg_phase_ai.storage` (схема SQLite версии 1, WAL, очередь команд UI -> движок, снимок live_state),
   `ecg_phase_ai.utils.utc_now_iso`, `scripts/init_db.py`, `tests/unit/test_storage.py`.
+- Технический прототип связи UI <-> движок (шаг 1.5, TD-17): `scripts/prototype_engine.py`, `dashboard/prototype_app.py`,
+  `ecg_phase_ai.streaming._prototype` (ВРЕМЕННЫЙ, тестовый синус, не ЭКГ), `resolve_database_path`, интеграционные тесты.
+- Шаг 1.6: кнопки прототипа обновляются автоматически (внутри fragment); документы Phase 0 обновлены по итогам фазы
+  (статусы TD-12, TD-13, TD-17, запись TD-18, реестр рисков R-11, R-15, R-27, R-28, отчёт по фазе в DEVELOPMENT_ROADMAP).

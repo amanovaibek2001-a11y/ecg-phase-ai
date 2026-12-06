@@ -6,18 +6,28 @@ Connections are never shared between processes.
 
 from __future__ import annotations
 
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from ecg_phase_ai.config import StorageConfig
+from ecg_phase_ai.config import StorageConfig, default_config_dir
 
 from .schema import DDL, SCHEMA_VERSION
 
 
 class StorageError(RuntimeError):
     """A storage operation failed or was rejected."""
+
+
+def resolve_database_path(config: StorageConfig) -> Path:
+    """Database file path: env ECG_PHASE_AI_DB (tests, experiments) or the configured path."""
+    override = os.environ.get("ECG_PHASE_AI_DB")
+    if override:
+        return Path(override)
+    path = Path(config.database_path)
+    return path if path.is_absolute() else default_config_dir().parent / path
 
 
 def open_database(
