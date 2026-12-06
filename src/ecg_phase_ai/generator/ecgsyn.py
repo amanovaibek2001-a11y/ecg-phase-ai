@@ -105,6 +105,21 @@ class Morphology:
     def replace(self, **changes) -> "Morphology":
         return replace(self, **changes)
 
+    def modified(
+        self,
+        a_mult: Sequence[float] = (1.0, 1.0, 1.0, 1.0, 1.0),
+        b_mult: Sequence[float] = (1.0, 1.0, 1.0, 1.0, 1.0),
+        theta_mult: Sequence[float] = (1.0, 1.0, 1.0, 1.0, 1.0),
+    ) -> "Morphology":
+        """Copy with a_i, b_i and theta_i multiplied by the given factors (order P, Q, R, S, T)."""
+        if len(a_mult) != 5 or len(b_mult) != 5 or len(theta_mult) != 5:
+            raise GeneratorError("a_mult, b_mult and theta_mult must contain 5 numbers (P, Q, R, S, T)")
+        return Morphology(
+            a=tuple(v * m for v, m in zip(self.a, a_mult)),  # type: ignore[arg-type]
+            b=tuple(v * m for v, m in zip(self.b, b_mult)),  # type: ignore[arg-type]
+            theta=tuple(v * m for v, m in zip(self.theta, theta_mult)),  # type: ignore[arg-type]
+        )
+
 
 @dataclass(frozen=True)
 class EcgSimulation:
@@ -140,6 +155,20 @@ class EcgSimulation:
             r_samples=self.r_samples[keep_r],
             beat_bounds_s=self.beat_bounds_s[keep_b],
         )
+
+
+def _smoothstep(x: np.ndarray) -> np.ndarray:
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3.0 - 2.0 * x)
+
+
+def _st_window(theta: np.ndarray, th_s: np.ndarray, b_s: np.ndarray, th_t: np.ndarray, b_t: np.ndarray) -> np.ndarray:
+    """Smooth 0..1 window over the ST segment: rises after the S wave, falls over the T wave (angle domain)."""
+    start0, start1 = th_s + b_s, th_s + 3.0 * b_s
+    end0, end1 = th_t - b_t, th_t + b_t
+    rise = _smoothstep((theta - start0) / (start1 - start0))
+    fall = 1.0 - _smoothstep((theta - end0) / (end1 - end0))
+    return rise * fall
 
 
 def _validate_rr(rr_s: Sequence[float] | np.ndarray) -> np.ndarray:
@@ -222,12 +251,18 @@ def simulate_ecg(
     warmup_s: float = 10.0,
     r_amplitude: float = 1.0,
     reference_morphology: Morphology | None = None,
+    reference_rr_s: float | None = None,
+    st_shift: Sequence[float] | None = None,
 ) -> EcgSimulation:
     """Simulate `len(rr_s)` heart beats.
 
     rr_s[k] is the interval R_k -> R_(k+1); the interval before R_0 equals rr_s[0].
     `morphology` is one Morphology for all beats or a list with one per beat.
     The record runs from the cycle boundary before beat 0 to the boundary after the last beat.
+
+    `reference_rr_s` (default: mean of `rr_s`) and `reference_morphology` define the nominal beat that
+    gets the amplitude `r_amplitude`. `st_shift` is an optional per-beat displacement of the ST segment,
+    added to the signal in output units (smooth window between the S and T waves).
     """
     if not (math.isfinite(fs) and fs > 0):
         raise GeneratorError(f"fs must be > 0, got {fs!r}")
@@ -259,9 +294,26 @@ def simulate_ecg(
 
     z = _integrate_z(t, knot_t, knot_phi, morphs_all)
     mean_rr = float(rr.mean())
-    height, baseline = _reference_levels(ref, mean_rr, fint)
+    ref_rr = mean_rr if reference_rr_s is None else float(reference_rr_s)
+    if not (RR_MIN_S <= ref_rr <= RR_MAX_S):
+        raise GeneratorError(f"reference RR must lie within [{RR_MIN_S}, {RR_MAX_S}] s, got {ref_rr!r}")
+    height, baseline = _reference_levels(ref, ref_rr, fint)
     scale = r_amplitude / height
     signal = scale * (z[j0::internal_factor][:n_out] - baseline)
+
+    if st_shift is not None:
+        shift = np.asarray(st_shift, dtype=float)
+        if shift.shape != (n,) or not np.all(np.isfinite(shift)):
+            raise GeneratorError(f"st_shift must contain one finite number per beat ({n})")
+        if np.any(shift != 0.0):
+            shift_all = np.concatenate((np.zeros(w), shift))
+            phi = np.interp(t_b + np.arange(n_out) / fs, knot_t, knot_phi)
+            beat = np.clip(np.floor((phi + math.pi) / _TWO_PI).astype(int), 0, len(morphs_all) - 1)
+            th_s = np.array([m.theta[3] for m in morphs_all])[beat]
+            b_s = np.array([m.b[3] for m in morphs_all])[beat]
+            th_t = np.array([m.theta[4] for m in morphs_all])[beat]
+            b_t = np.array([m.b[4] for m in morphs_all])[beat]
+            signal = signal + shift_all[beat] * _st_window(_wrap(phi), th_s, b_s, th_t, b_t)
 
     r_rel = r_times[w : w + n] - t_b
     bounds = np.empty(n + 1)

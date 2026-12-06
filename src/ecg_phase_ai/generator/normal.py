@@ -22,6 +22,36 @@ def constant_rr_plan(heart_rate_bpm: float, duration_s: float) -> np.ndarray:
     return np.full(n_beats, 60.0 / heart_rate_bpm)
 
 
+PLAN_MARGIN = 1.6  # the RR plan is generated longer than the record: anomalies may shorten the beats
+PLAN_PAD_S = 30.0
+
+
+def build_plan(config: AppConfig, duration_s: float, hr: float, std: float, seed: int) -> np.ndarray:
+    """Long RR plan of a record; the prefix of the plan does not depend on the requested duration."""
+    g = config.generator
+    return rr_plan(
+        seed,
+        duration_s * PLAN_MARGIN + PLAN_PAD_S,
+        hr,
+        std,
+        lf_hz=g.hrv_lf_hz,
+        hf_hz=g.hrv_hf_hz,
+        lf_sigma_hz=g.hrv_lf_sigma_hz,
+        hf_sigma_hz=g.hrv_hf_sigma_hz,
+        lf_hf_ratio=g.hrv_lf_hf_ratio,
+    )
+
+
+def cover_prefix(rr: np.ndarray, duration_s: float) -> np.ndarray:
+    """Shortest prefix of the plan whose record is at least `duration_s` long (with a safety margin)."""
+    cumulative = np.cumsum(rr)
+    target = duration_s + float(rr.max())
+    n = int(np.searchsorted(cumulative, target)) + 1
+    if n > len(rr):
+        raise GeneratorError("the RR plan is too short for the requested duration")
+    return rr[:n]
+
+
 def generate_normal_ecg(
     config: AppConfig,
     duration_s: float,
@@ -40,17 +70,7 @@ def generate_normal_ecg(
     seed = config.system.seed if seed is None else seed
     fs = config.signal.sampling_rate_hz
 
-    plan = rr_plan(
-        seed,
-        duration_s,
-        hr,
-        std,
-        lf_hz=g.hrv_lf_hz,
-        hf_hz=g.hrv_hf_hz,
-        lf_sigma_hz=g.hrv_lf_sigma_hz,
-        hf_sigma_hz=g.hrv_hf_sigma_hz,
-        lf_hf_ratio=g.hrv_lf_hf_ratio,
-    )
+    plan = cover_prefix(build_plan(config, duration_s, hr, std, seed), duration_s)
     morphology = Morphology.default(
         hr,
         p_scale=g.p_amplitude_scale,
@@ -66,5 +86,6 @@ def generate_normal_ecg(
         warmup_s=g.warmup_s,
         r_amplitude=g.r_amplitude,
         reference_morphology=Morphology.default(hr),
+        reference_rr_s=60.0 / hr,
     )
     return simulation.crop(int(round(duration_s * fs)))

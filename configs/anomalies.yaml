@@ -1,0 +1,36 @@
+# Injected pathological anomalies (SRS 4.2). STYLIZED values, NOT clinical definitions.
+# Levels go mild -> moderate -> severe; a stronger level must not be weaker than the previous one.
+# Each anomaly block below is replaced as a whole if you edit it.
+# Amplitudes are in output units (R peak of a normal beat = 1).
+
+min_normal_start_s: 15.0   # normal rhythm at the start of every record
+tail_s: 3.0                # normal rhythm required after the last event
+gap_beats: [10, 25]        # normal beats between two events: [min, max]
+
+rr_change:                 # episodes of faster or slower rhythm (direction is random)
+  episode_beats: [8, 20]
+  faster: {mild: 0.90, moderate: 0.75, severe: 0.60}   # RR multiplier
+  slower: {mild: 1.10, moderate: 1.25, severe: 1.40}
+
+premature_beat:            # one early beat followed by a full compensatory pause
+  coupling: {mild: 0.85, moderate: 0.75, severe: 0.65}  # RR before the beat / normal RR
+  qrs_width: {mild: 1.2, moderate: 1.5, severe: 2.0}
+  p_scale: {mild: 1.0, moderate: 0.0, severe: 0.0}
+  t_scale: {mild: 1.0, moderate: -0.5, severe: -1.0}
+
+qrs_amplitude:             # QRS taller or smaller (direction is random)
+  episode_beats: [5, 15]
+  down: {mild: 0.8, moderate: 0.6, severe: 0.4}
+  up: {mild: 1.25, moderate: 1.6, severe: 2.5}
+
+qrs_morphology:            # wider QRS, height kept
+  episode_beats: [5, 15]
+  width: {mild: 1.2, moderate: 1.5, severe: 2.0}
+
+st_change:                 # ST segment shifted up or down (direction is random)
+  episode_beats: [5, 15]
+  shift: {mild: 0.05, moderate: 0.10, severe: 0.20}
+
+missing_component:         # P or T wave reduced, absent or inverted (wave is random)
+  episode_beats: [3, 10]
+  scale: {mild: 0.5, moderate: 0.0, severe: -1.0}

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from ecg_phase_ai.config import ConfigError, config_to_dict, default_config_dir, load_config
+from ecg_phase_ai.config import AnomalyConfig, ConfigError, config_to_dict, default_config_dir, load_config
 
 
 def write(directory, name, text):
@@ -91,3 +91,33 @@ def test_top_level_must_be_mapping(tmp_path):
 def test_config_snapshot_is_json_serializable(tmp_path):
     snapshot = config_to_dict(load_config(tmp_path))
     assert json.loads(json.dumps(snapshot))["signal"]["sampling_rate_hz"] == 360.0
+
+
+def test_shipped_anomaly_levels_equal_code_defaults():
+    assert load_config().anomalies == AnomalyConfig()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "gap_beats: [30, 10]\n",
+        "tail_s: -1\n",
+        "qrs_morphology: {episode_beats: [5, 15], width: {mild: 2.0, moderate: 1.5, severe: 1.2}}\n",  # not increasing
+        "qrs_morphology: {episode_beats: [5, 15], width: {mild: 1.2, moderate: 1.5}}\n",  # level missing
+        "qrs_morphology: {episode_beats: [0, 15], width: {mild: 1.2, moderate: 1.5, severe: 2.0}}\n",
+        "qrs_morphology: {width: {mild: 1.2, moderate: 1.5, severe: 2.0}}\n",  # episode_beats missing
+        "rr_change: {episode_beats: [8, 20], faster: {mild: 0.9, moderate: 0.75, severe: 0.6}}\n",  # slower missing
+        "st_change: {episode_beats: [5, 15], shift: {mild: 0.05, moderate: 0.1, severe: 5.0}}\n",  # out of range
+    ],
+)
+def test_invalid_anomaly_settings_are_rejected(tmp_path, text):
+    write(tmp_path, "anomalies.yaml", text)
+    with pytest.raises(ConfigError, match="anomalies.yaml"):
+        load_config(tmp_path)
+
+
+def test_anomaly_levels_can_be_changed_in_yaml(tmp_path):
+    write(tmp_path, "anomalies.yaml", "qrs_morphology: {episode_beats: [4, 6], width: {mild: 1.1, moderate: 1.3, severe: 1.8}}\n")
+    cfg = load_config(tmp_path)
+    assert cfg.anomalies.qrs_morphology["width"]["severe"] == 1.8
+    assert cfg.anomalies.rr_change["faster"]["mild"] == 0.90  # other blocks keep their defaults

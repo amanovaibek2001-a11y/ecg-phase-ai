@@ -20,3 +20,8 @@
 - Шаг 2.2: вариабельность ритма (`generator.rhythm`: `rr_spectrum`, `rr_series`, `rr_plan`, `rr_summary`), бимодальный спектр RR
   по McSharry et al. (2003), параметры `hr_std_bpm`, `hrv_*` в `configs/generator.yaml`, `tests/unit/test_rhythm.py`;
   `generate_normal_ecg(..., seed=, hr_std_bpm=)`; `scripts/plot_ecg.py` показывает RR-интервалы записи.
+- Шаг 2.3: аномалии и метки. `ecg_phase_ai.generator`: `anomalies` (6 типов патологии: изменение RR, преждевременное сокращение,
+  амплитуда QRS, морфология QRS, сегмент ST, пропущенный/деформированный P или T), `labels` (метки по отсчётам и журнал внесения
+  `InjectedEvent`), `generate_anomalous_ecg`, `AnnotatedEcg`; секция конфигурации `anomalies` (`configs/anomalies.yaml`,
+  уровни mild/moderate/severe); генератор нормального ритма использует номинальный RR для масштаба; `scripts/plot_anomalies.py`;
+  `tests/unit/test_anomalies.py`. Расширение QRS раздвигает зубцы Q и S (высота R сохраняется в пределах нескольких процентов).

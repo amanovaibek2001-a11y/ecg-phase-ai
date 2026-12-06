@@ -2,6 +2,8 @@
 
 from .loader import config_to_dict, default_config_dir, load_config
 from .schema import (
+    LEVELS,
+    AnomalyConfig,
     AppConfig,
     ConfigError,
     GeneratorConfig,
@@ -13,6 +15,8 @@ from .schema import (
 )
 
 __all__ = [
+    "LEVELS",
+    "AnomalyConfig",
     "AppConfig",
     "ConfigError",
     "GeneratorConfig",

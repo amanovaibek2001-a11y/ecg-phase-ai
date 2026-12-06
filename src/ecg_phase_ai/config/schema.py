@@ -7,8 +7,9 @@ phase that implements and justifies them; they are never guessed in advance.
 
 from __future__ import annotations
 
+import copy
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 class ConfigError(ValueError):
@@ -188,6 +189,131 @@ class GeneratorConfig:
             _check_range(name, getattr(self, name), strictly_above=0.0)
 
 
+LEVELS = ("mild", "moderate", "severe")
+
+# Starting values of the anomaly levels. STYLIZED, NOT CLINICAL (docs/METHODOLOGY.md, section 2.1).
+_ANOMALY_DEFAULTS: dict[str, dict] = {
+    "rr_change": {
+        "episode_beats": [8, 20],
+        "faster": {"mild": 0.90, "moderate": 0.75, "severe": 0.60},  # RR multiplier
+        "slower": {"mild": 1.10, "moderate": 1.25, "severe": 1.40},
+    },
+    "premature_beat": {
+        "coupling": {"mild": 0.85, "moderate": 0.75, "severe": 0.65},  # RR before the beat / normal RR
+        "qrs_width": {"mild": 1.2, "moderate": 1.5, "severe": 2.0},
+        "p_scale": {"mild": 1.0, "moderate": 0.0, "severe": 0.0},
+        "t_scale": {"mild": 1.0, "moderate": -0.5, "severe": -1.0},
+    },
+    "qrs_amplitude": {
+        "episode_beats": [5, 15],
+        "down": {"mild": 0.8, "moderate": 0.6, "severe": 0.4},
+        "up": {"mild": 1.25, "moderate": 1.6, "severe": 2.5},
+    },
+    "qrs_morphology": {
+        "episode_beats": [5, 15],
+        "width": {"mild": 1.2, "moderate": 1.5, "severe": 2.0},
+    },
+    "st_change": {
+        "episode_beats": [5, 15],
+        "shift": {"mild": 0.05, "moderate": 0.10, "severe": 0.20},  # output units (R of a normal beat = 1)
+    },
+    "missing_component": {
+        "episode_beats": [3, 10],
+        "scale": {"mild": 0.5, "moderate": 0.0, "severe": -1.0},  # amplitude factor of the P or T wave
+    },
+}
+
+# block -> (has episode_beats, {level map: (low, high, order)}); order is along mild -> moderate -> severe
+_ANOMALY_SPEC: dict[str, tuple[bool, dict[str, tuple[float, float, str]]]] = {
+    "rr_change": (True, {"faster": (0.3, 1.0, "decreasing"), "slower": (1.0, 3.0, "increasing")}),
+    "premature_beat": (
+        False,
+        {
+            "coupling": (0.3, 1.0, "decreasing"),
+            "qrs_width": (1.0, 4.0, "increasing"),
+            "p_scale": (-2.0, 2.0, "nonincreasing"),
+            "t_scale": (-2.0, 2.0, "nonincreasing"),
+        },
+    ),
+    "qrs_amplitude": (True, {"down": (0.05, 1.0, "decreasing"), "up": (1.0, 5.0, "increasing")}),
+    "qrs_morphology": (True, {"width": (1.0, 4.0, "increasing")}),
+    "st_change": (True, {"shift": (0.0, 1.0, "increasing")}),
+    "missing_component": (True, {"scale": (-2.0, 1.0, "decreasing")}),
+}
+
+
+def _check_anomaly_block(name: str, block: object) -> None:
+    has_episode, level_maps = _ANOMALY_SPEC[name]
+    if not isinstance(block, dict):
+        raise ConfigError(f"'{name}' must be a mapping, got {block!r}")
+    allowed = set(level_maps) | ({"episode_beats"} if has_episode else set())
+    if set(block) != allowed:
+        raise ConfigError(f"'{name}' must contain exactly the keys {sorted(allowed)}, got {sorted(block)}")
+    if has_episode:
+        episode = block["episode_beats"]
+        if (
+            not isinstance(episode, (list, tuple))
+            or len(episode) != 2
+            or not all(_is_int(v) for v in episode)
+            or not 1 <= episode[0] <= episode[1] <= 60
+        ):
+            raise ConfigError(f"'{name}.episode_beats' must be [min, max] with 1 <= min <= max <= 60, got {episode!r}")
+    for key, (low, high, order) in level_maps.items():
+        levels = block[key]
+        if not isinstance(levels, dict) or set(levels) != set(LEVELS):
+            raise ConfigError(f"'{name}.{key}' must have exactly the levels {list(LEVELS)}")
+        values = [levels[level] for level in LEVELS]
+        for level, value in zip(LEVELS, values):
+            _check_range(f"{name}.{key}.{level}", value, minimum=low, maximum=high)
+        pairs = list(zip(values, values[1:]))
+        ok = {
+            "decreasing": all(a > b for a, b in pairs),
+            "increasing": all(a < b for a, b in pairs),
+            "nonincreasing": all(a >= b for a, b in pairs),
+        }[order]
+        if not ok:
+            raise ConfigError(
+                f"'{name}.{key}' must be {order} from mild to severe (a stronger level must not be weaker), "
+                f"got {values}"
+            )
+
+
+def _anomaly_default(name: str):
+    return lambda: copy.deepcopy(_ANOMALY_DEFAULTS[name])
+
+
+@dataclass(frozen=True)
+class AnomalyConfig:
+    """configs/anomalies.yaml: placement and levels of the injected pathological anomalies (SRS 4.2).
+
+    Each anomaly block (rr_change, ...) is replaced as a whole when it appears in the YAML file.
+    """
+
+    min_normal_start_s: float = 15.0  # normal rhythm at the start of a record (calibration, filter settling)
+    tail_s: float = 3.0  # normal rhythm required after the last event
+    gap_beats: list = field(default_factory=lambda: [10, 25])  # normal beats between events: [min, max]
+    rr_change: dict = field(default_factory=_anomaly_default("rr_change"))
+    premature_beat: dict = field(default_factory=_anomaly_default("premature_beat"))
+    qrs_amplitude: dict = field(default_factory=_anomaly_default("qrs_amplitude"))
+    qrs_morphology: dict = field(default_factory=_anomaly_default("qrs_morphology"))
+    st_change: dict = field(default_factory=_anomaly_default("st_change"))
+    missing_component: dict = field(default_factory=_anomaly_default("missing_component"))
+
+    def __post_init__(self) -> None:
+        _check_range("min_normal_start_s", self.min_normal_start_s, minimum=0.0)
+        _check_range("tail_s", self.tail_s, minimum=0.0)
+        gap = self.gap_beats
+        if (
+            not isinstance(gap, (list, tuple))
+            or len(gap) != 2
+            or not all(_is_int(v) for v in gap)
+            or not 1 <= gap[0] <= gap[1] <= 200
+        ):
+            raise ConfigError(f"'gap_beats' must be [min, max] with 1 <= min <= max <= 200, got {gap!r}")
+        for name in _ANOMALY_SPEC:
+            _check_anomaly_block(name, getattr(self, name))
+
+
 @dataclass(frozen=True)
 class AppConfig:
     """All configuration sections together."""
@@ -198,3 +324,4 @@ class AppConfig:
     storage: StorageConfig
     ui: UIConfig
     generator: GeneratorConfig
+    anomalies: AnomalyConfig

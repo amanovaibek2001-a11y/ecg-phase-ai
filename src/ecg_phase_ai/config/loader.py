@@ -9,6 +9,7 @@ from typing import Any
 import yaml
 
 from .schema import (
+    AnomalyConfig,
     AppConfig,
     ConfigError,
     GeneratorConfig,
@@ -27,6 +28,7 @@ SECTIONS: dict[str, tuple[str, type]] = {
     "storage": ("storage.yaml", StorageConfig),
     "ui": ("ui.yaml", UIConfig),
     "generator": ("generator.yaml", GeneratorConfig),
+    "anomalies": ("anomalies.yaml", AnomalyConfig),
 }
 
 
