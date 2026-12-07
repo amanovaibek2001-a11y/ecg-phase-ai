@@ -25,3 +25,7 @@
   `InjectedEvent`), `generate_anomalous_ecg`, `AnnotatedEcg`; секция конфигурации `anomalies` (`configs/anomalies.yaml`,
   уровни mild/moderate/severe); генератор нормального ритма использует номинальный RR для масштаба; `scripts/plot_anomalies.py`;
   `tests/unit/test_anomalies.py`. Расширение QRS раздвигает зубцы Q и S (высота R сохраняется в пределах нескольких процентов).
+- Шаг 2.4: артефакты и шум. `ecg_phase_ai.generator.artifacts`: дрейф изолинии, сетевая помеха (50/60 Гц), мышечный шум,
+  пропадание сигнала, насыщение; метка `kind = artifact` (коды типов 101-105), `add_artifacts`, `generate_artifact_ecg`,
+  `add_background_noise` (непрерывный шум, не событие); секция конфигурации `artifacts` (`configs/artifacts.yaml`);
+  `scripts/plot_anomalies.py --artifacts N`; `tests/unit/test_artifacts.py`.

@@ -1,0 +1,29 @@
+# Technical artifacts and noise (SRS 4.2, 6.4). STYLIZED values.
+# An artifact is NOT an anomaly of the heart: it is labelled kind = artifact and belongs to the
+# signal-quality channel. Placement uses anomalies.min_normal_start_s and anomalies.tail_s.
+# Each block below is replaced as a whole if you edit it. Amplitudes: output units (R of a normal beat = 1).
+
+powerline_hz: 50.0          # mains frequency; use 60 for 60 Hz countries (MIT-BIH was recorded at 60 Hz)
+margin_s: 2.0               # free time between any two labelled events
+background_noise_rms: 0.0   # continuous white noise over the whole record, 0 = off (not an event)
+
+baseline_wander:            # slow drift of the baseline
+  episode_s: [8.0, 20.0]
+  frequency_hz: [0.1, 0.4]
+  amplitude: {mild: 0.15, moderate: 0.4, severe: 1.0}
+
+powerline:                  # sinusoidal mains interference
+  episode_s: [8.0, 20.0]
+  amplitude: {mild: 0.05, moderate: 0.15, severe: 0.4}
+
+muscle_noise:               # band-limited random noise (EMG)
+  episode_s: [5.0, 15.0]
+  band_hz: [20.0, 150.0]
+  rms: {mild: 0.03, moderate: 0.08, severe: 0.2}
+
+dropout:                    # signal lost: flat line (the episode length is the level)
+  duration_s: {mild: 0.5, moderate: 1.5, severe: 4.0}
+
+saturation:                 # amplifier/ADC clipping at +-limit
+  episode_s: [5.0, 15.0]
+  limit: {mild: 0.9, moderate: 0.6, severe: 0.3}

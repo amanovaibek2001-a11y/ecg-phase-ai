@@ -121,3 +121,26 @@ def test_anomaly_levels_can_be_changed_in_yaml(tmp_path):
     cfg = load_config(tmp_path)
     assert cfg.anomalies.qrs_morphology["width"]["severe"] == 1.8
     assert cfg.anomalies.rr_change["faster"]["mild"] == 0.90  # other blocks keep their defaults
+
+
+def test_shipped_artifact_settings_equal_code_defaults():
+    from ecg_phase_ai.config import ArtifactConfig
+    assert load_config().artifacts == ArtifactConfig()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "powerline_hz: 0\n",
+        "margin_s: -1\n",
+        "dropout: {duration_s: {mild: 3.0, moderate: 1.5, severe: 0.5}}\n",  # must increase
+        "saturation: {episode_s: [5, 15], limit: {mild: 0.3, moderate: 0.6, severe: 0.9}}\n",  # must decrease
+        "muscle_noise: {episode_s: [5, 15], band_hz: [150, 20], rms: {mild: 0.03, moderate: 0.08, severe: 0.2}}\n",
+        "powerline: {amplitude: {mild: 0.05, moderate: 0.15, severe: 0.4}}\n",  # episode_s missing
+        "baseline_wander: {episode_s: [8, 20], frequency_hz: [0.1, 0.4]}\n",  # amplitude missing
+    ],
+)
+def test_invalid_artifact_settings_are_rejected(tmp_path, text):
+    write(tmp_path, "artifacts.yaml", text)
+    with pytest.raises(ConfigError, match="artifacts.yaml"):
+        load_config(tmp_path)

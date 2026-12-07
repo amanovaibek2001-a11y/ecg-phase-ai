@@ -22,7 +22,12 @@ TYPE_CODES: dict[str, int] = {
     "qrs_morphology": 4,
     "st_change": 5,
     "missing_component": 6,
-    # artifacts (step 2.4) use codes from 101
+    # technical artifacts (kind = artifact), codes from 101
+    "baseline_wander": 101,
+    "powerline": 102,
+    "muscle_noise": 103,
+    "dropout": 104,
+    "saturation": 105,
 }
 
 

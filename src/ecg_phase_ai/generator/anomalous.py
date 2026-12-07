@@ -25,6 +25,7 @@ class AnnotatedEcg:
     events: tuple[InjectedEvent, ...]
     seed: int
     severity: str
+    background_noise_rms: float = 0.0  # continuous noise over the whole record (not an event)
 
     @property
     def signal(self) -> np.ndarray:

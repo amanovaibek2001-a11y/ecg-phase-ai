@@ -314,6 +314,106 @@ class AnomalyConfig:
             _check_anomaly_block(name, getattr(self, name))
 
 
+# Starting values of the artifact levels. STYLIZED. Amplitudes are in output units (R of a normal beat = 1).
+_ARTIFACT_DEFAULTS: dict[str, dict] = {
+    "baseline_wander": {
+        "episode_s": [8.0, 20.0],
+        "frequency_hz": [0.1, 0.4],
+        "amplitude": {"mild": 0.15, "moderate": 0.4, "severe": 1.0},
+    },
+    "powerline": {
+        "episode_s": [8.0, 20.0],
+        "amplitude": {"mild": 0.05, "moderate": 0.15, "severe": 0.4},
+    },
+    "muscle_noise": {
+        "episode_s": [5.0, 15.0],
+        "band_hz": [20.0, 150.0],
+        "rms": {"mild": 0.03, "moderate": 0.08, "severe": 0.2},
+    },
+    "dropout": {
+        "duration_s": {"mild": 0.5, "moderate": 1.5, "severe": 4.0},
+    },
+    "saturation": {
+        "episode_s": [5.0, 15.0],
+        "limit": {"mild": 0.9, "moderate": 0.6, "severe": 0.3},
+    },
+}
+
+# block -> (episode_s present, {range key: (low, high)}, {level map: (low, high, order)})
+_ARTIFACT_SPEC: dict[str, tuple[bool, dict[str, tuple[float, float]], dict[str, tuple[float, float, str]]]] = {
+    "baseline_wander": (True, {"frequency_hz": (0.02, 2.0)}, {"amplitude": (0.0, 5.0, "increasing")}),
+    "powerline": (True, {}, {"amplitude": (0.0, 5.0, "increasing")}),
+    "muscle_noise": (True, {"band_hz": (1.0, 1000.0)}, {"rms": (0.0, 5.0, "increasing")}),
+    "dropout": (False, {}, {"duration_s": (0.1, 30.0, "increasing")}),
+    "saturation": (True, {}, {"limit": (0.05, 5.0, "decreasing")}),
+}
+
+
+def _check_pair(name: str, value: object, low: float, high: float, *, strict: bool) -> None:
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        raise ConfigError(f"'{name}' must be [min, max], got {value!r}")
+    for i, v in enumerate(value):
+        _check_range(f"{name}[{i}]", v, minimum=low, maximum=high)
+    if (value[0] >= value[1]) if strict else (value[0] > value[1]):
+        raise ConfigError(f"'{name}' must satisfy min {'<' if strict else '<='} max, got {list(value)}")
+
+
+def _check_levels(name: str, levels: object, low: float, high: float, order: str) -> None:
+    if not isinstance(levels, dict) or set(levels) != set(LEVELS):
+        raise ConfigError(f"'{name}' must have exactly the levels {list(LEVELS)}")
+    values = [levels[level] for level in LEVELS]
+    for level, value in zip(LEVELS, values):
+        _check_range(f"{name}.{level}", value, minimum=low, maximum=high)
+    pairs = list(zip(values, values[1:]))
+    ok = all(a < b for a, b in pairs) if order == "increasing" else all(a > b for a, b in pairs)
+    if not ok:
+        raise ConfigError(f"'{name}' must be {order} from mild to severe, got {values}")
+
+
+def _check_artifact_block(name: str, block: object) -> None:
+    has_episode, ranges, level_maps = _ARTIFACT_SPEC[name]
+    if not isinstance(block, dict):
+        raise ConfigError(f"'{name}' must be a mapping, got {block!r}")
+    allowed = set(ranges) | set(level_maps) | ({"episode_s"} if has_episode else set())
+    if set(block) != allowed:
+        raise ConfigError(f"'{name}' must contain exactly the keys {sorted(allowed)}, got {sorted(block)}")
+    if has_episode:
+        _check_pair(f"{name}.episode_s", block["episode_s"], 0.5, 120.0, strict=False)
+    for key, (low, high) in ranges.items():
+        _check_pair(f"{name}.{key}", block[key], low, high, strict=True)
+    for key, (low, high, order) in level_maps.items():
+        _check_levels(f"{name}.{key}", block[key], low, high, order)
+
+
+def _artifact_default(name: str):
+    return lambda: copy.deepcopy(_ARTIFACT_DEFAULTS[name])
+
+
+@dataclass(frozen=True)
+class ArtifactConfig:
+    """configs/artifacts.yaml: technical artifacts and noise (SRS 4.2, 6.4).
+
+    Artifacts are labelled `kind = artifact`: they are NOT anomalies of the heart. Placement uses
+    `anomalies.min_normal_start_s` and `anomalies.tail_s`. Each block is replaced as a whole when edited.
+    """
+
+    powerline_hz: float = 50.0  # mains frequency; 60 for recordings made in 60 Hz countries (e.g. MIT-BIH)
+    margin_s: float = 2.0  # free time between any two labelled events
+    background_noise_rms: float = 0.0  # continuous white noise over the whole record (0 = off), not an event
+    baseline_wander: dict = field(default_factory=_artifact_default("baseline_wander"))
+    powerline: dict = field(default_factory=_artifact_default("powerline"))
+    muscle_noise: dict = field(default_factory=_artifact_default("muscle_noise"))
+    dropout: dict = field(default_factory=_artifact_default("dropout"))
+    saturation: dict = field(default_factory=_artifact_default("saturation"))
+
+    def __post_init__(self) -> None:
+        _check_range("powerline_hz", self.powerline_hz, strictly_above=0.0)
+        _check_range("margin_s", self.margin_s, minimum=0.0)
+        _check_range("background_noise_rms", self.background_noise_rms, minimum=0.0, maximum=5.0)
+        for name in _ARTIFACT_SPEC:
+            _check_artifact_block(name, getattr(self, name))
+
+
 @dataclass(frozen=True)
 class AppConfig:
     """All configuration sections together."""
@@ -325,3 +425,4 @@ class AppConfig:
     ui: UIConfig
     generator: GeneratorConfig
     anomalies: AnomalyConfig
+    artifacts: ArtifactConfig

@@ -10,6 +10,7 @@ from .ecgsyn import (
     hr_modulation,
     simulate_ecg,
 )
+from .artifacts import ARTIFACT_TYPES, add_artifacts, add_background_noise, generate_artifact_ecg
 from .anomalies import PATHOLOGY_TYPES, BeatPlan, apply_anomaly
 from .anomalous import AnnotatedEcg, generate_anomalous_ecg
 from .labels import KIND_CODES, SEVERITY_CODES, TYPE_CODES, InjectedEvent, Labels, build_labels
@@ -17,6 +18,10 @@ from .normal import build_plan, constant_rr_plan, cover_prefix, generate_normal_
 from .rhythm import rr_plan, rr_series, rr_spectrum, rr_summary
 
 __all__ = [
+    "ARTIFACT_TYPES",
+    "add_artifacts",
+    "add_background_noise",
+    "generate_artifact_ecg",
     "KIND_CODES",
     "PATHOLOGY_TYPES",
     "SEVERITY_CODES",
