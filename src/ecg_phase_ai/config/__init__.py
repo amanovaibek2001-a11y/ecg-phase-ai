@@ -2,11 +2,13 @@
 
 from .loader import config_to_dict, default_config_dir, load_config
 from .schema import (
+    DATASET_KINDS,
     LEVELS,
     AnomalyConfig,
     AppConfig,
     ArtifactConfig,
     ConfigError,
+    DatasetConfig,
     GeneratorConfig,
     SignalConfig,
     StorageConfig,
@@ -16,11 +18,13 @@ from .schema import (
 )
 
 __all__ = [
+    "DATASET_KINDS",
     "LEVELS",
     "AnomalyConfig",
     "AppConfig",
     "ArtifactConfig",
     "ConfigError",
+    "DatasetConfig",
     "GeneratorConfig",
     "SignalConfig",
     "StorageConfig",

@@ -144,3 +144,28 @@ def test_invalid_artifact_settings_are_rejected(tmp_path, text):
     write(tmp_path, "artifacts.yaml", text)
     with pytest.raises(ConfigError, match="artifacts.yaml"):
         load_config(tmp_path)
+
+
+def test_shipped_dataset_settings_equal_code_defaults():
+    from ecg_phase_ai.config import DatasetConfig
+    assert load_config().dataset == DatasetConfig()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "duration_s: 5\n",
+        "events_per_record: [3, 2]\n",
+        "artifacts_per_record: [-1, 2]\n",
+        "csv_export: maybe\n",
+        "split: {train: 0.5, val: 0.2, test: 0.2}\n",
+        "split: {train: 0.8, val: 0.2}\n",
+        "records: {normal: 5, mild: 1, moderate: 1, severe: 1}\n",
+        "records: {normal: -5, mild: 1, moderate: 1, severe: 1, noise_artifacts: 1}\n",
+        "profile: {heart_rate_bpm: [95, 55], hr_std_bpm: [0.5, 3], p_amplitude_scale: [0.8, 1.2], qrs_amplitude_scale: [0.85, 1.15], t_amplitude_scale: [0.8, 1.2], width_scale: [0.9, 1.1], background_noise_rms: [0, 0.02]}\n",
+    ],
+)
+def test_invalid_dataset_settings_are_rejected(tmp_path, text):
+    write(tmp_path, "dataset.yaml", text)
+    with pytest.raises(ConfigError, match="dataset.yaml"):
+        load_config(tmp_path)

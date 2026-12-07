@@ -29,3 +29,7 @@
   пропадание сигнала, насыщение; метка `kind = artifact` (коды типов 101-105), `add_artifacts`, `generate_artifact_ecg`,
   `add_background_noise` (непрерывный шум, не событие); секция конфигурации `artifacts` (`configs/artifacts.yaml`);
   `scripts/plot_anomalies.py --artifacts N`; `tests/unit/test_artifacts.py`.
+- Шаг 2.5: наборы данных. `ecg_phase_ai.generator.records` (запись = «виртуальный пациент» + события, все параметры из
+  (master_seed, вид, номер)), `ecg_phase_ai.datasets` (NPZ + JSON + CSV, манифест, проверка `verify_dataset`, разбиение по записям),
+  секция конфигурации `dataset` (`configs/dataset.yaml`), `scripts/generate_dataset.py`, `scripts/inspect_dataset.py`,
+  `tests/unit/test_datasets.py`.

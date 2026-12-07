@@ -1,0 +1,28 @@
+# Synthetic datasets (SRS 4.5). The numbers of records below are small development defaults:
+# raise them for real experiments, or pass --counts to scripts/generate_dataset.py.
+master_seed: 42           # the whole dataset is reproduced from this seed
+duration_s: 180.0         # length of every record, seconds
+events_per_record: [2, 4]       # pathological events in mild / moderate / severe records: [min, max]
+artifacts_per_record: [2, 5]    # artifact episodes in noise_artifacts records: [min, max]
+csv_export: false         # also write CSV files (NPZ and JSON are always written)
+
+records:                  # number of records per kind
+  normal: 30
+  mild: 10
+  moderate: 10
+  severe: 10
+  noise_artifacts: 10
+
+split:                    # split BY RECORD (SRS 5.4), applied inside every kind
+  train: 0.6
+  val: 0.2
+  test: 0.2
+
+profile:                  # every record is a "virtual patient": parameters drawn uniformly from [min, max]
+  heart_rate_bpm: [55.0, 95.0]
+  hr_std_bpm: [0.5, 3.0]
+  p_amplitude_scale: [0.8, 1.2]
+  qrs_amplitude_scale: [0.85, 1.15]
+  t_amplitude_scale: [0.8, 1.2]
+  width_scale: [0.9, 1.1]
+  background_noise_rms: [0.0, 0.02]

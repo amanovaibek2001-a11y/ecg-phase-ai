@@ -414,6 +414,90 @@ class ArtifactConfig:
             _check_artifact_block(name, getattr(self, name))
 
 
+DATASET_KINDS = ("normal", "mild", "moderate", "severe", "noise_artifacts")  # SRS 4.5
+
+_DATASET_DEFAULTS: dict[str, dict] = {
+    "records": {"normal": 30, "mild": 10, "moderate": 10, "severe": 10, "noise_artifacts": 10},
+    "split": {"train": 0.6, "val": 0.2, "test": 0.2},
+    # every record is a "virtual patient": its parameters are drawn uniformly from these ranges
+    "profile": {
+        "heart_rate_bpm": [55.0, 95.0],
+        "hr_std_bpm": [0.5, 3.0],
+        "p_amplitude_scale": [0.8, 1.2],
+        "qrs_amplitude_scale": [0.85, 1.15],
+        "t_amplitude_scale": [0.8, 1.2],
+        "width_scale": [0.9, 1.1],
+        "background_noise_rms": [0.0, 0.02],
+    },
+}
+
+# profile parameter -> (low, high) bounds, same as the matching generator settings
+_PROFILE_BOUNDS = {
+    "heart_rate_bpm": (20.0, 250.0),
+    "hr_std_bpm": (0.0, 30.0),
+    "p_amplitude_scale": (0.0, 5.0),
+    "qrs_amplitude_scale": (0.05, 5.0),
+    "t_amplitude_scale": (0.0, 5.0),
+    "width_scale": (0.05, 5.0),
+    "background_noise_rms": (0.0, 5.0),
+}
+
+
+def _dataset_default(name: str):
+    return lambda: copy.deepcopy(_DATASET_DEFAULTS[name])
+
+
+@dataclass(frozen=True)
+class DatasetConfig:
+    """configs/dataset.yaml: synthetic dataset generation (SRS 4.5, 5.4).
+
+    Five kinds of records: normal, mild, moderate, severe (pathological anomalies of that level) and
+    noise_artifacts (normal rhythm with technical artifacts of mixed levels). The split into
+    train / val / test is made BY RECORD (SRS 5.4). The blocks `records`, `split`, `profile` are
+    replaced as a whole when edited.
+    """
+
+    master_seed: int = 42
+    duration_s: float = 180.0
+    events_per_record: list = field(default_factory=lambda: [2, 4])  # pathological events [min, max]
+    artifacts_per_record: list = field(default_factory=lambda: [2, 5])  # artifact episodes [min, max]
+    csv_export: bool = False  # also write a CSV file of every record (NPZ and JSON are always written)
+    records: dict = field(default_factory=_dataset_default("records"))
+    split: dict = field(default_factory=_dataset_default("split"))
+    profile: dict = field(default_factory=_dataset_default("profile"))
+
+    def __post_init__(self) -> None:
+        _check_int("master_seed", self.master_seed, minimum=0)
+        _check_range("duration_s", self.duration_s, minimum=30.0, maximum=7200.0)
+        for name in ("events_per_record", "artifacts_per_record"):
+            value = getattr(self, name)
+            if (
+                not isinstance(value, (list, tuple))
+                or len(value) != 2
+                or not all(_is_int(v) for v in value)
+                or not 0 <= value[0] <= value[1] <= 20
+            ):
+                raise ConfigError(f"'{name}' must be [min, max] with 0 <= min <= max <= 20, got {value!r}")
+        _check_bool("csv_export", self.csv_export)
+
+        if not isinstance(self.records, dict) or set(self.records) != set(DATASET_KINDS):
+            raise ConfigError(f"'records' must have exactly the keys {list(DATASET_KINDS)}, got {self.records!r}")
+        for kind, count in self.records.items():
+            _check_int(f"records.{kind}", count, minimum=0)
+
+        if not isinstance(self.split, dict) or set(self.split) != {"train", "val", "test"}:
+            raise ConfigError(f"'split' must have exactly the keys ['train', 'val', 'test'], got {self.split!r}")
+        for name, fraction in self.split.items():
+            _check_range(f"split.{name}", fraction, minimum=0.0, maximum=1.0)
+        if abs(sum(self.split.values()) - 1.0) > 1e-9:
+            raise ConfigError(f"'split' fractions must sum to 1, got {sum(self.split.values())}")
+
+        if not isinstance(self.profile, dict) or set(self.profile) != set(_PROFILE_BOUNDS):
+            raise ConfigError(f"'profile' must have exactly the keys {sorted(_PROFILE_BOUNDS)}, got {self.profile!r}")
+        for name, (low, high) in _PROFILE_BOUNDS.items():
+            _check_pair(f"profile.{name}", self.profile[name], low, high, strict=False)
+
+
 @dataclass(frozen=True)
 class AppConfig:
     """All configuration sections together."""
@@ -426,3 +510,4 @@ class AppConfig:
     generator: GeneratorConfig
     anomalies: AnomalyConfig
     artifacts: ArtifactConfig
+    dataset: DatasetConfig
