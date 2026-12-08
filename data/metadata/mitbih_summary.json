@@ -1,0 +1,957 @@
+[
+ {
+  "record": "100",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V5"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 33,
+   "N": 2239,
+   "V": 1
+  },
+  "n_annotations": 2274,
+  "paced": false
+ },
+ {
+  "record": "101",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 3,
+   "N": 1860,
+   "Q": 2,
+   "|": 4,
+   "~": 4
+  },
+  "n_annotations": 1874,
+  "paced": false
+ },
+ {
+  "record": "102",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "V5",
+   "V2"
+  ],
+  "symbols": {
+   "+": 5,
+   "/": 2028,
+   "N": 99,
+   "V": 4,
+   "f": 56
+  },
+  "n_annotations": 2192,
+  "paced": true
+ },
+ {
+  "record": "103",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V2"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 2,
+   "N": 2082,
+   "~": 6
+  },
+  "n_annotations": 2091,
+  "paced": false
+ },
+ {
+  "record": "104",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "V5",
+   "V2"
+  ],
+  "symbols": {
+   "+": 45,
+   "/": 1380,
+   "N": 163,
+   "Q": 18,
+   "V": 2,
+   "f": 666,
+   "~": 37
+  },
+  "n_annotations": 2311,
+  "paced": true
+ },
+ {
+  "record": "105",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "N": 2526,
+   "Q": 5,
+   "V": 41,
+   "|": 30,
+   "~": 88
+  },
+  "n_annotations": 2691,
+  "paced": false
+ },
+ {
+  "record": "106",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 41,
+   "N": 1507,
+   "V": 520,
+   "~": 30
+  },
+  "n_annotations": 2098,
+  "paced": false
+ },
+ {
+  "record": "107",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "/": 2078,
+   "V": 59,
+   "~": 2
+  },
+  "n_annotations": 2140,
+  "paced": true
+ },
+ {
+  "record": "108",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 4,
+   "F": 2,
+   "N": 1739,
+   "V": 17,
+   "j": 1,
+   "x": 11,
+   "|": 8,
+   "~": 41
+  },
+  "n_annotations": 1824,
+  "paced": false
+ },
+ {
+  "record": "109",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "F": 2,
+   "L": 2492,
+   "V": 38,
+   "~": 2
+  },
+  "n_annotations": 2535,
+  "paced": false
+ },
+ {
+  "record": "111",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "L": 2123,
+   "V": 1,
+   "~": 8
+  },
+  "n_annotations": 2133,
+  "paced": false
+ },
+ {
+  "record": "112",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 2,
+   "N": 2537,
+   "~": 10
+  },
+  "n_annotations": 2550,
+  "paced": false
+ },
+ {
+  "record": "113",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "N": 1789,
+   "a": 6
+  },
+  "n_annotations": 1796,
+  "paced": false
+ },
+ {
+  "record": "114",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "V5",
+   "MLII"
+  ],
+  "symbols": {
+   "+": 3,
+   "A": 10,
+   "F": 4,
+   "J": 2,
+   "N": 1820,
+   "V": 43,
+   "|": 1,
+   "~": 7
+  },
+  "n_annotations": 1890,
+  "paced": false
+ },
+ {
+  "record": "115",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "N": 1953,
+   "|": 6,
+   "~": 2
+  },
+  "n_annotations": 1962,
+  "paced": false
+ },
+ {
+  "record": "116",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 1,
+   "N": 2302,
+   "V": 109,
+   "~": 8
+  },
+  "n_annotations": 2421,
+  "paced": false
+ },
+ {
+  "record": "117",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V2"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 1,
+   "N": 1534,
+   "~": 3
+  },
+  "n_annotations": 1539,
+  "paced": false
+ },
+ {
+  "record": "118",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 96,
+   "R": 2166,
+   "V": 16,
+   "x": 10,
+   "~": 12
+  },
+  "n_annotations": 2301,
+  "paced": false
+ },
+ {
+  "record": "119",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 103,
+   "N": 1543,
+   "V": 444,
+   "~": 4
+  },
+  "n_annotations": 2094,
+  "paced": false
+ },
+ {
+  "record": "121",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 1,
+   "N": 1861,
+   "V": 1,
+   "~": 12
+  },
+  "n_annotations": 1876,
+  "paced": false
+ },
+ {
+  "record": "122",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "N": 2476,
+   "|": 2
+  },
+  "n_annotations": 2479,
+  "paced": false
+ },
+ {
+  "record": "123",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V5"
+  ],
+  "symbols": {
+   "+": 1,
+   "N": 1515,
+   "V": 3
+  },
+  "n_annotations": 1519,
+  "paced": false
+ },
+ {
+  "record": "124",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V4"
+  ],
+  "symbols": {
+   "+": 13,
+   "A": 2,
+   "F": 5,
+   "J": 29,
+   "R": 1531,
+   "V": 47,
+   "j": 5,
+   "~": 2
+  },
+  "n_annotations": 1634,
+  "paced": false
+ },
+ {
+  "record": "200",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 148,
+   "A": 30,
+   "F": 2,
+   "N": 1743,
+   "V": 826,
+   "~": 43
+  },
+  "n_annotations": 2792,
+  "paced": false
+ },
+ {
+  "record": "201",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 35,
+   "A": 30,
+   "F": 2,
+   "J": 1,
+   "N": 1625,
+   "V": 198,
+   "a": 97,
+   "j": 10,
+   "x": 37,
+   "~": 4
+  },
+  "n_annotations": 2039,
+  "paced": false
+ },
+ {
+  "record": "202",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 8,
+   "A": 36,
+   "F": 1,
+   "N": 2061,
+   "V": 19,
+   "a": 19,
+   "|": 2
+  },
+  "n_annotations": 2146,
+  "paced": false
+ },
+ {
+  "record": "203",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 45,
+   "F": 1,
+   "N": 2529,
+   "Q": 4,
+   "V": 444,
+   "a": 2,
+   "|": 26,
+   "~": 57
+  },
+  "n_annotations": 3108,
+  "paced": false
+ },
+ {
+  "record": "205",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 13,
+   "A": 3,
+   "F": 11,
+   "N": 2571,
+   "V": 71,
+   "|": 1,
+   "~": 2
+  },
+  "n_annotations": 2672,
+  "paced": false
+ },
+ {
+  "record": "207",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "!": 472,
+   "+": 24,
+   "A": 107,
+   "E": 105,
+   "L": 1457,
+   "R": 86,
+   "V": 105,
+   "[": 6,
+   "]": 6,
+   "|": 2,
+   "~": 15
+  },
+  "n_annotations": 2385,
+  "paced": false
+ },
+ {
+  "record": "208",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 53,
+   "F": 373,
+   "N": 1586,
+   "Q": 2,
+   "S": 2,
+   "V": 992,
+   "|": 8,
+   "~": 24
+  },
+  "n_annotations": 3040,
+  "paced": false
+ },
+ {
+  "record": "209",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 21,
+   "A": 383,
+   "N": 2621,
+   "V": 1,
+   "|": 7,
+   "~": 19
+  },
+  "n_annotations": 3052,
+  "paced": false
+ },
+ {
+  "record": "210",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 17,
+   "E": 1,
+   "F": 10,
+   "N": 2423,
+   "V": 194,
+   "a": 22,
+   "|": 1,
+   "~": 17
+  },
+  "n_annotations": 2685,
+  "paced": false
+ },
+ {
+  "record": "212",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "N": 923,
+   "R": 1825,
+   "|": 1,
+   "~": 13
+  },
+  "n_annotations": 2763,
+  "paced": false
+ },
+ {
+  "record": "213",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 43,
+   "A": 25,
+   "F": 362,
+   "N": 2641,
+   "V": 220,
+   "a": 3
+  },
+  "n_annotations": 3294,
+  "paced": false
+ },
+ {
+  "record": "214",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "\"": 1,
+   "+": 25,
+   "F": 1,
+   "L": 2003,
+   "Q": 2,
+   "V": 256,
+   "|": 5,
+   "~": 4
+  },
+  "n_annotations": 2297,
+  "paced": false
+ },
+ {
+  "record": "215",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "\"": 2,
+   "+": 5,
+   "A": 3,
+   "F": 1,
+   "N": 3195,
+   "V": 164,
+   "~": 30
+  },
+  "n_annotations": 3400,
+  "paced": false
+ },
+ {
+  "record": "217",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 67,
+   "/": 1542,
+   "N": 244,
+   "V": 162,
+   "f": 260,
+   "|": 1,
+   "~": 4
+  },
+  "n_annotations": 2280,
+  "paced": true
+ },
+ {
+  "record": "219",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "\"": 4,
+   "+": 21,
+   "A": 7,
+   "F": 1,
+   "N": 2082,
+   "V": 64,
+   "x": 133
+  },
+  "n_annotations": 2312,
+  "paced": false
+ },
+ {
+  "record": "220",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 17,
+   "A": 94,
+   "N": 1954,
+   "~": 4
+  },
+  "n_annotations": 2069,
+  "paced": false
+ },
+ {
+  "record": "221",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 23,
+   "N": 2031,
+   "V": 396,
+   "~": 12
+  },
+  "n_annotations": 2462,
+  "paced": false
+ },
+ {
+  "record": "222",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 136,
+   "A": 208,
+   "J": 1,
+   "N": 2062,
+   "j": 212,
+   "~": 15
+  },
+  "n_annotations": 2634,
+  "paced": false
+ },
+ {
+  "record": "223",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 28,
+   "A": 72,
+   "F": 14,
+   "N": 2029,
+   "V": 473,
+   "a": 1,
+   "e": 16,
+   "~": 10
+  },
+  "n_annotations": 2643,
+  "paced": false
+ },
+ {
+  "record": "228",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "\"": 3,
+   "+": 41,
+   "A": 3,
+   "N": 1688,
+   "V": 362,
+   "|": 24,
+   "~": 20
+  },
+  "n_annotations": 2141,
+  "paced": false
+ },
+ {
+  "record": "230",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 207,
+   "N": 2255,
+   "V": 1,
+   "|": 1,
+   "~": 2
+  },
+  "n_annotations": 2466,
+  "paced": false
+ },
+ {
+  "record": "231",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "\"": 427,
+   "+": 11,
+   "A": 1,
+   "N": 314,
+   "R": 1254,
+   "V": 2,
+   "x": 2
+  },
+  "n_annotations": 2011,
+  "paced": false
+ },
+ {
+  "record": "232",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 1,
+   "A": 1382,
+   "R": 397,
+   "j": 1,
+   "~": 35
+  },
+  "n_annotations": 1816,
+  "paced": false
+ },
+ {
+  "record": "233",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 71,
+   "A": 7,
+   "F": 11,
+   "N": 2230,
+   "V": 831,
+   "|": 2
+  },
+  "n_annotations": 3152,
+  "paced": false
+ },
+ {
+  "record": "234",
+  "fs": 360.0,
+  "n_samples": 650000,
+  "duration_s": 1805.6,
+  "channels": [
+   "MLII",
+   "V1"
+  ],
+  "symbols": {
+   "+": 3,
+   "J": 50,
+   "N": 2700,
+   "V": 3,
+   "~": 8
+  },
+  "n_annotations": 2764,
+  "paced": false
+ }
+]
