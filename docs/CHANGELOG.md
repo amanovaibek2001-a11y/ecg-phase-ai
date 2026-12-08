@@ -1,8 +1,8 @@
 # CHANGELOG
 
-## Unreleased (Phase 1, в работе)
-- Окружение: Python 3.11.9, PyTorch с CUDA, библиотеки из requirements.txt.
-- Каркас проекта (структура каталогов, пакет `ecg_phase_ai`, `pyproject.toml`, `.gitignore`).
+## Phase 1 — Environment Setup (утверждена)
+- Окружение: Python 3.11.9, PyTorch 2.15.0+cu134 (GPU работает), библиотеки зафиксированы в `requirements.txt`.
+- Каркас проекта: структура каталогов, пакет `ecg_phase_ai`, `pyproject.toml`, `.gitignore`.
 - Проверка окружения: `scripts/check_environment.py`, `tests/unit/test_environment.py`.
 - Конфигурация (шаг 1.3): `ecg_phase_ai.config` (dataclass-валидация, загрузка YAML, пользовательские переопределения),
   файлы `configs/{system,signal,streaming,storage,ui}.yaml`, `scripts/show_config.py`, `tests/unit/test_config.py`.
@@ -10,3 +10,35 @@
   `ecg_phase_ai.utils.utc_now_iso`, `scripts/init_db.py`, `tests/unit/test_storage.py`.
 - Технический прототип связи UI <-> движок (шаг 1.5, TD-17): `scripts/prototype_engine.py`, `dashboard/prototype_app.py`,
   `ecg_phase_ai.streaming._prototype` (ВРЕМЕННЫЙ, тестовый синус, не ЭКГ), `resolve_database_path`, интеграционные тесты.
+- Шаг 1.6: кнопки прототипа обновляются автоматически (внутри fragment); документы Phase 0 обновлены по итогам фазы
+  (статусы TD-12, TD-13, TD-17, запись TD-18, реестр рисков R-11, R-15, R-27, R-28, отчёт по фазе в DEVELOPMENT_ROADMAP).
+
+## Phase 2 — ECG Generator (выполнена, ожидает подтверждения)
+- Шаг 2.1: ядро ECGSYN-подобной модели (`ecg_phase_ai.generator`: `Morphology`, `simulate_ecg`, `generate_normal_ecg`),
+  секция конфигурации `generator` (`configs/generator.yaml`), `scripts/plot_ecg.py`, `tests/unit/test_generator_core.py`.
+  Уравнения и параметры сверены с авторской заметкой McSharry & Clifford (arXiv physics/0406017).
+- Шаг 2.2: вариабельность ритма (`generator.rhythm`: `rr_spectrum`, `rr_series`, `rr_plan`, `rr_summary`), бимодальный спектр RR
+  по McSharry et al. (2003), параметры `hr_std_bpm`, `hrv_*` в `configs/generator.yaml`, `tests/unit/test_rhythm.py`;
+  `generate_normal_ecg(..., seed=, hr_std_bpm=)`; `scripts/plot_ecg.py` показывает RR-интервалы записи.
+- Шаг 2.3: аномалии и метки. `ecg_phase_ai.generator`: `anomalies` (6 типов патологии: изменение RR, преждевременное сокращение,
+  амплитуда QRS, морфология QRS, сегмент ST, пропущенный/деформированный P или T), `labels` (метки по отсчётам и журнал внесения
+  `InjectedEvent`), `generate_anomalous_ecg`, `AnnotatedEcg`; секция конфигурации `anomalies` (`configs/anomalies.yaml`,
+  уровни mild/moderate/severe); генератор нормального ритма использует номинальный RR для масштаба; `scripts/plot_anomalies.py`;
+  `tests/unit/test_anomalies.py`. Расширение QRS раздвигает зубцы Q и S (высота R сохраняется в пределах нескольких процентов).
+- Шаг 2.4: артефакты и шум. `ecg_phase_ai.generator.artifacts`: дрейф изолинии, сетевая помеха (50/60 Гц), мышечный шум,
+  пропадание сигнала, насыщение; метка `kind = artifact` (коды типов 101-105), `add_artifacts`, `generate_artifact_ecg`,
+  `add_background_noise` (непрерывный шум, не событие); секция конфигурации `artifacts` (`configs/artifacts.yaml`);
+  `scripts/plot_anomalies.py --artifacts N`; `tests/unit/test_artifacts.py`.
+- Шаг 2.5: наборы данных. `ecg_phase_ai.generator.records` (запись = «виртуальный пациент» + события, все параметры из
+  (master_seed, вид, номер)), `ecg_phase_ai.datasets` (NPZ + JSON + CSV, манифест, проверка `verify_dataset`, разбиение по записям),
+  секция конфигурации `dataset` (`configs/dataset.yaml`), `scripts/generate_dataset.py`, `scripts/inspect_dataset.py`,
+  `tests/unit/test_datasets.py`.
+- Шаг 2.6: закрытие фазы. `docs/DATA_DICTIONARY.md`, METHODOLOGY 2.1.1, TD-04 (результат), TD-19…TD-23, реестр рисков
+  (R-03, R-04, R-08 → «Снижается»; новые R-29, R-30), отчёт по Phase 2 в DEVELOPMENT_ROADMAP, ARCHITECTURE §12 и §15, README,
+  `tests/unit/test_docs.py`.
+
+## Phase 3 — Signal Processing (в работе)
+- Шаги 3.1 и 3.2 (поставка A): `ecg_phase_ai.preprocessing` (`CausalFilter`, `design_sos`, `frequency_response`, `offline_reference`,
+  `FrozenNormalizer`, `RollingNormalizer`, `QualityAssessor`), секция конфигурации `preprocessing` (`configs/preprocessing.yaml`),
+  `scripts/plot_preprocessing.py`, `scripts/evaluate_quality.py`, `tests/unit/test_preprocessing.py` (53 теста).
+  TD-24…TD-26, риски R-31, R-32 (R-10 → «Снижается»), METHODOLOGY 4.1. Нерешено: насыщение не находится блочной статистикой, пороги не проверены на реальных данных.

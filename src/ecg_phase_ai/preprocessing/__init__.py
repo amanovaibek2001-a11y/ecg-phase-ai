@@ -1,1 +1,20 @@
-"""Module 'preprocessing' (see docs/ARCHITECTURE.md, section 3). Status: not implemented."""
+"""Causal preprocessing (SRS 6): filters, normalization, signal quality."""
+
+from .filters import CausalFilter, FilterOutput, PreprocessingError, design_sos, frequency_response, offline_reference
+from .quality import REASONS, BlockQuality, QualityAssessor
+from .normalization import FrozenNormalizer, RollingNormalizer, robust_center_scale
+
+__all__ = [
+    "REASONS",
+    "BlockQuality",
+    "QualityAssessor",
+    "CausalFilter",
+    "FilterOutput",
+    "FrozenNormalizer",
+    "PreprocessingError",
+    "RollingNormalizer",
+    "design_sos",
+    "frequency_response",
+    "offline_reference",
+    "robust_center_scale",
+]

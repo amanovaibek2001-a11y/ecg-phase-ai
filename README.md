@@ -50,13 +50,22 @@ python scripts\inspect_dataset.py data\generated\synthetic_v1
 
 Синтетические аномалии стилизованные и не являются клиническими определениями. Формат файлов — `docs/DATA_DICTIONARY.md`.
 
+## Предобработка (Phase 3, шаги 3.1–3.2)
+
+```powershell
+python scripts\plot_preprocessing.py            # отклик фильтров, фильтрация, флаги качества
+python scripts\generate_dataset.py --out data\generated\quality_eval --counts normal=20 mild=6 moderate=6 severe=6 noise_artifacts=60 --seed 123
+python scripts\evaluate_quality.py data\generated\quality_eval   # доли найденных артефактов по train и val
+```
+
 ## Статус реализации
 
 | Фаза | Статус |
 |---|---|
 | 0. Планирование | утверждена |
 | 1. Окружение | утверждена |
-| 2. Генератор ЭКГ | выполнена, ожидает подтверждения |
-| 3–10 | не начаты |
+| 2. Генератор ЭКГ | утверждена |
+| 3. Обработка сигнала | в работе (шаги 3.1–3.2 выполнены) |
+| 4–10 | не начаты |
 
 Нереализованные функции не показываются как работающие.

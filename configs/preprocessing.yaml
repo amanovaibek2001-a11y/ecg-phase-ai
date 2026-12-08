@@ -1,0 +1,30 @@
+# Causal preprocessing (SRS 6, TD-05, TD-24). Starting values from docs/METHODOLOGY.md section 4:
+# practical reference points, not claimed to be optimal. Filters are applied in the order
+# high-pass -> notch -> low-pass and keep their state between chunks.
+
+highpass_hz: 0.5       # baseline wander removal (note: it slightly distorts the ST segment)
+highpass_order: 2
+notch_enabled: true
+notch_hz: 50.0         # mains frequency; use 60 for recordings made in 60 Hz countries (MIT-BIH)
+notch_q: 30.0
+lowpass_hz: 40.0       # high-frequency noise removal
+lowpass_order: 4
+
+normalization: frozen  # frozen: scale fixed from a reference segment (default; an amplitude anomaly stays visible)
+                       # rolling: scale follows the last rolling_window_s seconds (can hide amplitude anomalies)
+rolling_window_s: 10.0
+rolling_hop_s: 1.0
+
+# Signal quality (SRS 6.4): checked per block of the raw (unfiltered) signal. A block is flagged
+# "flat", "clipped", "noisy" or "gaps". All amplitudes are relative to the reference amplitude
+# (the scale of the frozen normalizer). The thresholds were chosen on TRAIN records of the synthetic dataset
+# (no flags on clean train blocks) and checked on VAL records; see docs/METHODOLOGY.md 4.1.
+# They are NOT validated on real recordings yet (MIT-BIH check: Phase 3, step 3.5).
+quality_block_s: 1.0
+quality_sub_window_s: 0.5
+quality_flat_std_rel: 0.16
+quality_flat_fraction_min: 0.5
+quality_plateau_tol: 0.02
+quality_plateau_max: 0.06
+quality_hf_ratio_max: 0.16
+quality_gap_fraction_max: 0.0

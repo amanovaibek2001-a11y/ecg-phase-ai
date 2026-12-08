@@ -499,6 +499,63 @@ class DatasetConfig:
 
 
 @dataclass(frozen=True)
+class PreprocessingConfig:
+    """configs/preprocessing.yaml: causal filters, normalization, signal quality (SRS 6, TD-24).
+
+    All filters are causal (TD-05). Starting values are practical reference points from
+    docs/METHODOLOGY.md section 4; they are not claimed to be optimal.
+    """
+
+    # --- filters (applied in this order: high-pass, notch, low-pass) ---
+    highpass_hz: float = 0.5  # removes baseline wander
+    highpass_order: int = 2
+    notch_enabled: bool = True
+    notch_hz: float = 50.0  # mains frequency; 60 for recordings from 60 Hz countries (MIT-BIH)
+    notch_q: float = 30.0  # quality factor: larger = narrower notch
+    lowpass_hz: float = 40.0  # removes high-frequency noise
+    lowpass_order: int = 4
+    # --- amplitude normalization ---
+    normalization: str = "frozen"  # frozen: scale fixed from a reference segment | rolling: scale follows the signal
+    rolling_window_s: float = 10.0
+    rolling_hop_s: float = 1.0  # statistics are refreshed every hop (independent of the chunk size)
+    # --- signal quality (SRS 6.4), evaluated per block; thresholds are relative to the reference amplitude ---
+    quality_block_s: float = 1.0
+    quality_sub_window_s: float = 0.5  # flat-line check uses windows this long
+    quality_flat_std_rel: float = 0.16  # a sub-window is flat if its std < this * reference amplitude
+    quality_flat_fraction_min: float = 0.5  # block is "flat" if at least this share of sub-windows is flat
+    quality_plateau_tol: float = 0.02  # "at the extreme" = within this share of the block range from max/min
+    quality_plateau_max: float = 0.06  # block is "clipped" if more than this share of samples sits at an extreme
+    quality_hf_ratio_max: float = 0.16  # block is "noisy" if rms above lowpass_hz / reference amplitude exceeds this
+    quality_gap_fraction_max: float = 0.0  # block has "gaps" if the share of NaN/Inf samples exceeds this
+
+    def __post_init__(self) -> None:
+        _check_range("highpass_hz", self.highpass_hz, strictly_above=0.0, maximum=5.0)
+        _check_int("highpass_order", self.highpass_order, minimum=1)
+        _check_int("lowpass_order", self.lowpass_order, minimum=1)
+        _check_bool("notch_enabled", self.notch_enabled)
+        _check_range("notch_hz", self.notch_hz, strictly_above=0.0)
+        _check_range("notch_q", self.notch_q, strictly_above=0.0, maximum=500.0)
+        _check_range("lowpass_hz", self.lowpass_hz, strictly_above=0.0)
+        if self.lowpass_hz <= self.highpass_hz:
+            raise ConfigError("'lowpass_hz' must be above 'highpass_hz'")
+        _check_choice("normalization", self.normalization, ("frozen", "rolling"))
+        _check_range("rolling_window_s", self.rolling_window_s, strictly_above=0.0)
+        _check_range("rolling_hop_s", self.rolling_hop_s, strictly_above=0.0)
+        if self.rolling_hop_s > self.rolling_window_s:
+            raise ConfigError("'rolling_hop_s' must not exceed 'rolling_window_s'")
+        _check_range("quality_block_s", self.quality_block_s, minimum=0.1, maximum=60.0)
+        _check_range("quality_sub_window_s", self.quality_sub_window_s, minimum=0.02, maximum=10.0)
+        if self.quality_sub_window_s > self.quality_block_s:
+            raise ConfigError("'quality_sub_window_s' must not exceed 'quality_block_s'")
+        _check_range("quality_flat_std_rel", self.quality_flat_std_rel, minimum=0.0, maximum=10.0)
+        _check_range("quality_flat_fraction_min", self.quality_flat_fraction_min, strictly_above=0.0, maximum=1.0)
+        _check_range("quality_plateau_tol", self.quality_plateau_tol, strictly_above=0.0, maximum=0.5)
+        _check_range("quality_plateau_max", self.quality_plateau_max, minimum=0.0, maximum=1.0)
+        _check_range("quality_hf_ratio_max", self.quality_hf_ratio_max, strictly_above=0.0, maximum=1000.0)
+        _check_range("quality_gap_fraction_max", self.quality_gap_fraction_max, minimum=0.0, maximum=1.0)
+
+
+@dataclass(frozen=True)
 class AppConfig:
     """All configuration sections together."""
 
@@ -511,3 +568,4 @@ class AppConfig:
     anomalies: AnomalyConfig
     artifacts: ArtifactConfig
     dataset: DatasetConfig
+    preprocessing: PreprocessingConfig

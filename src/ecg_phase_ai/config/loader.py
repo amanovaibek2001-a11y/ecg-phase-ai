@@ -15,6 +15,7 @@ from .schema import (
     ConfigError,
     DatasetConfig,
     GeneratorConfig,
+    PreprocessingConfig,
     SignalConfig,
     StorageConfig,
     StreamingConfig,
@@ -33,6 +34,7 @@ SECTIONS: dict[str, tuple[str, type]] = {
     "anomalies": ("anomalies.yaml", AnomalyConfig),
     "artifacts": ("artifacts.yaml", ArtifactConfig),
     "dataset": ("dataset.yaml", DatasetConfig),
+    "preprocessing": ("preprocessing.yaml", PreprocessingConfig),
 }
 
 
