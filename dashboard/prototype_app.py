@@ -78,29 +78,27 @@ st.warning(
     "No medical logic, no model, no detection. Research prototype, not a medical device."
 )
 
+state, age_s, _, _ = read_snapshot()
+online = engine_online(state, age_s)
+
+c1, c2, c3, c4 = st.columns(4)
+if c1.button("Launch engine process", disabled=online):
+    launch_engine()
+    st.info("Engine is starting in a separate console window. Refresh in a few seconds.")
+if c2.button("START", disabled=not online):
+    send("START")
+if c3.button("STOP", disabled=not online):
+    send("STOP")
+if c4.button("RESET_SESSION", disabled=not online):
+    send("RESET_SESSION")
+if not online:
+    st.caption("Engine is offline: the command buttons are disabled until it publishes a fresh snapshot.")
+
+
 @st.fragment(run_every=REFRESH_S)
 def live_panel() -> None:
     state, age_s, read_ms, recent = read_snapshot()
     online = engine_online(state, age_s)
-
-    # Controls live INSIDE the fragment, so they are enabled/disabled as the engine appears or dies.
-    requested_at = st.session_state.get("launch_requested_at")
-    launching = requested_at is not None and not online and time.time() - requested_at < 15
-    c1, c2, c3, c4 = st.columns(4)
-    if c1.button("Launch engine process", disabled=online or launching, key="btn_launch"):
-        launch_engine()
-        st.session_state["launch_requested_at"] = time.time()
-        launching = True
-    if c2.button("START", disabled=not online, key="btn_start"):
-        send("START")
-    if c3.button("STOP", disabled=not online, key="btn_stop"):
-        send("STOP")
-    if c4.button("RESET_SESSION", disabled=not online, key="btn_reset"):
-        send("RESET_SESSION")
-    if launching:
-        st.info("Engine is starting in a separate console window...")
-    elif not online:
-        st.caption("Engine is offline: the command buttons are disabled until it publishes a fresh snapshot.")
 
     m1, m2, m3, m4, m5, m6 = st.columns(6)
     m1.metric("Engine", "ONLINE" if online else "OFFLINE")
