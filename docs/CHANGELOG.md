@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Phase 1 — Environment Setup (выполнена, ожидает подтверждения)
+## Phase 1 — Environment Setup (утверждена)
 - Окружение: Python 3.11.9, PyTorch 2.15.0+cu134 (GPU работает), библиотеки зафиксированы в `requirements.txt`.
 - Каркас проекта: структура каталогов, пакет `ecg_phase_ai`, `pyproject.toml`, `.gitignore`.
 - Проверка окружения: `scripts/check_environment.py`, `tests/unit/test_environment.py`.
@@ -13,7 +13,7 @@
 - Шаг 1.6: кнопки прототипа обновляются автоматически (внутри fragment); документы Phase 0 обновлены по итогам фазы
   (статусы TD-12, TD-13, TD-17, запись TD-18, реестр рисков R-11, R-15, R-27, R-28, отчёт по фазе в DEVELOPMENT_ROADMAP).
 
-## Phase 2 — ECG Generator (в работе)
+## Phase 2 — ECG Generator (выполнена, ожидает подтверждения)
 - Шаг 2.1: ядро ECGSYN-подобной модели (`ecg_phase_ai.generator`: `Morphology`, `simulate_ecg`, `generate_normal_ecg`),
   секция конфигурации `generator` (`configs/generator.yaml`), `scripts/plot_ecg.py`, `tests/unit/test_generator_core.py`.
   Уравнения и параметры сверены с авторской заметкой McSharry & Clifford (arXiv physics/0406017).
@@ -33,3 +33,6 @@
   (master_seed, вид, номер)), `ecg_phase_ai.datasets` (NPZ + JSON + CSV, манифест, проверка `verify_dataset`, разбиение по записям),
   секция конфигурации `dataset` (`configs/dataset.yaml`), `scripts/generate_dataset.py`, `scripts/inspect_dataset.py`,
   `tests/unit/test_datasets.py`.
+- Шаг 2.6: закрытие фазы. `docs/DATA_DICTIONARY.md`, METHODOLOGY 2.1.1, TD-04 (результат), TD-19…TD-23, реестр рисков
+  (R-03, R-04, R-08 → «Снижается»; новые R-29, R-30), отчёт по Phase 2 в DEVELOPMENT_ROADMAP, ARCHITECTURE §12 и §15, README,
+  `tests/unit/test_docs.py`.
