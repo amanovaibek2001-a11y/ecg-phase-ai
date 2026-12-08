@@ -45,3 +45,6 @@
 - Шаг 3.3 (поставка B): `ecg_phase_ai.cycle_analysis` (`RPeakDetector`, `RPeak`), секция конфигурации `rpeak` (`configs/rpeak.yaml`),
   `scripts/evaluate_rpeaks.py`, `scripts/plot_rpeaks.py`, `tests/unit/test_rpeak.py` (25 тестов). TD-27, риск R-33 (R-12 → «Снижается»),
   METHODOLOGY 5.1. Нерешено: на реальных данных не проверено; мало преждевременных ударов в оценке.
+- Шаги 3.4 и 3.5 (поставка C): `ecg_phase_ai.datasets.mitbih`, `cycle_analysis.match_beats`, `scripts/inspect_mitbih.py`, `build_mitbih_protocol.py`,
+  `evaluate_rpeaks_mitbih.py`, `tests/unit/test_mitbih.py` (15 тестов). TD-28, риск R-34 (R-05 → «Снижается», R-19 → «Закрыт»), METHODOLOGY 2.2, 3, 5.2.
+  Нерешено: качество детектора на реальных данных не измерено до запуска на машине пользователя.

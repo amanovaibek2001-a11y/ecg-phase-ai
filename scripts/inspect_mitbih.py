@@ -1,4 +1,4 @@
-"""Download MIT-BIH Arrhythmia Database (once) and print what is in it (step 3.4, before decisions TD-07).
+"""Download MIT-BIH Arrhythmia Database (missing files only, with retries) and print what is in it (step 3.4, before decisions TD-07).
 
     python scripts\\inspect_mitbih.py                       # download to data\\raw\\mitdb if missing, then summarize
     python scripts\\inspect_mitbih.py --no-download         # only read what is already there
@@ -21,8 +21,43 @@ PACED_SYMBOLS = {"/", "f"}  # paced beat, fusion of paced and normal
 NOISE_SYMBOLS = {"~", "|", "x"}  # signal quality change, isolated artifact, non-conducted P wave (listed for reference)
 
 
+RECORDS = [
+    "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "111", "112", "113", "114", "115", "116",
+    "117", "118", "119", "121", "122", "123", "124", "200", "201", "202", "203", "205", "207", "208", "209", "210",
+    "212", "213", "214", "215", "217", "219", "220", "221", "222", "223", "228", "230", "231", "232", "233", "234",
+]  # the 48 records of MIT-BIH (as listed by PhysioNet)
+EXTENSIONS = ("hea", "dat", "atr")
+RETRIES = 5
+
+
 def record_names(directory: Path) -> list[str]:
-    return sorted(p.stem for p in directory.glob("*.hea"))
+    """Records that have all three files."""
+    return [r for r in RECORDS if all((directory / f"{r}.{e}").is_file() and (directory / f"{r}.{e}").stat().st_size > 0 for e in EXTENSIONS)]
+
+
+def download_missing(directory: Path) -> int:
+    """Download only missing files, one by one, with retries; safe to run again after an interruption."""
+    directory.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for r in RECORDS:
+        for e in EXTENSIONS:
+            name = f"{r}.{e}"
+            target = directory / name
+            if target.is_file() and target.stat().st_size > 0:
+                continue
+            for attempt in range(1, RETRIES + 1):
+                try:
+                    wfdb.dl_files(DB, str(directory), [name], overwrite=True)
+                    if target.is_file() and target.stat().st_size > 0:
+                        print(f"  downloaded {name}")
+                        break
+                except Exception as exc:
+                    print(f"  {name}: attempt {attempt}/{RETRIES} failed: {exc}")
+            else:
+                failed += 1
+                if target.is_file():
+                    target.unlink()  # never keep a half-written file
+    return failed
 
 
 def summarize(directory: Path, name: str) -> dict:
@@ -53,14 +88,18 @@ def main() -> int:
     args = parser.parse_args()
     directory = Path(args.dir)
     try:
-        if not args.no_download and not (directory.is_dir() and record_names(directory)):
-            print(f"downloading {DB} to {directory} (one time, about 100 MB) ...")
-            directory.mkdir(parents=True, exist_ok=True)
-            wfdb.dl_database(DB, str(directory))
+        if not args.no_download and len(record_names(directory)) < len(RECORDS):
+            print(f"downloading missing {DB} files to {directory} (about 100 MB; safe to run again if interrupted) ...")
+            failed = download_missing(directory)
+            if failed:
+                print(f"error: {failed} files could not be downloaded; run the command again", file=sys.stderr)
+                return 1
         names = record_names(directory)
         if not names:
-            print(f"error: no records in {directory}; run without --no-download", file=sys.stderr)
+            print(f"error: no complete records in {directory}; run without --no-download", file=sys.stderr)
             return 1
+        if len(names) < len(RECORDS):
+            print(f"warning: only {len(names)} of {len(RECORDS)} records are complete", file=sys.stderr)
         rows = []
         for name in names:
             try:

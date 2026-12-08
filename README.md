@@ -65,6 +65,14 @@ python scripts\plot_rpeaks.py                                   # три зап�
 python scripts\evaluate_rpeaks.py data\generated\quality_eval   # Se и PPV по train и val, допуск 50 мс
 ```
 
+## MIT-BIH (Phase 3, шаги 3.4–3.5)
+
+```powershell
+python scripts\inspect_mitbih.py                    # скачать базу (недостающие файлы) и показать сводку
+python scripts\build_mitbih_protocol.py             # исключённые записи и разбиение train/val/test по записям
+python scripts\evaluate_rpeaks_mitbih.py            # детектор против аннотаций и против wfdb xqrs_detect (train и val)
+```
+
 ## Статус реализации
 
 | Фаза | Статус |
@@ -72,7 +80,7 @@ python scripts\evaluate_rpeaks.py data\generated\quality_eval   # Se и PPV по
 | 0. Планирование | утверждена |
 | 1. Окружение | утверждена |
 | 2. Генератор ЭКГ | утверждена |
-| 3. Обработка сигнала | в работе (шаги 3.1–3.3 выполнены) |
+| 3. Обработка сигнала | в работе (шаги 3.1–3.5 написаны; измерение на MIT-BIH ожидает запуска) |
 | 4–10 | не начаты |
 
 Нереализованные функции не показываются как работающие.

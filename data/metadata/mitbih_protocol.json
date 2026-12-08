@@ -1,0 +1,705 @@
+{
+ "version": 1,
+ "database": "mitdb",
+ "channel": "MLII",
+ "seed": 42,
+ "fractions": {
+  "train": 0.6,
+  "val": 0.2,
+  "test": 0.2
+ },
+ "rules": {
+  "beat_symbols": "/?ABEFJLNQRSVaefjnr",
+  "noise_symbols": "|~",
+  "normal_symbol": "N",
+  "excluded": "records without the channel or with paced beats",
+  "groups": {
+   "mostly_normal": "N share >= 0.9",
+   "mixed": "N share >= 0.3",
+   "mostly_abnormal": "otherwise"
+  },
+  "window_label": "artifact if a noise mark is inside; normal if all beats are N; pathology if any beat is not N; empty if no beat"
+ },
+ "excluded": {
+  "102": "no channel MLII",
+  "104": "no channel MLII",
+  "107": "paced beats",
+  "217": "paced beats"
+ },
+ "group_of": {
+  "100": "mostly_normal",
+  "101": "mostly_normal",
+  "103": "mostly_normal",
+  "105": "mostly_normal",
+  "106": "mixed",
+  "108": "mostly_normal",
+  "109": "mostly_abnormal",
+  "111": "mostly_abnormal",
+  "112": "mostly_normal",
+  "113": "mostly_normal",
+  "114": "mostly_normal",
+  "115": "mostly_normal",
+  "116": "mostly_normal",
+  "117": "mostly_normal",
+  "118": "mostly_abnormal",
+  "119": "mixed",
+  "121": "mostly_normal",
+  "122": "mostly_normal",
+  "123": "mostly_normal",
+  "124": "mostly_abnormal",
+  "200": "mixed",
+  "201": "mixed",
+  "202": "mostly_normal",
+  "203": "mixed",
+  "205": "mostly_normal",
+  "207": "mostly_abnormal",
+  "208": "mixed",
+  "209": "mixed",
+  "210": "mostly_normal",
+  "212": "mixed",
+  "213": "mixed",
+  "214": "mostly_abnormal",
+  "215": "mostly_normal",
+  "219": "mostly_normal",
+  "220": "mostly_normal",
+  "221": "mixed",
+  "222": "mixed",
+  "223": "mixed",
+  "228": "mixed",
+  "230": "mostly_normal",
+  "231": "mostly_abnormal",
+  "232": "mostly_abnormal",
+  "233": "mixed",
+  "234": "mostly_normal"
+ },
+ "splits": {
+  "train": [
+   "100",
+   "103",
+   "106",
+   "108",
+   "111",
+   "112",
+   "113",
+   "114",
+   "116",
+   "117",
+   "124",
+   "200",
+   "205",
+   "207",
+   "209",
+   "210",
+   "213",
+   "214",
+   "219",
+   "220",
+   "221",
+   "222",
+   "228",
+   "230",
+   "231",
+   "233"
+  ],
+  "val": [
+   "101",
+   "109",
+   "118",
+   "119",
+   "121",
+   "123",
+   "202",
+   "212",
+   "223",
+   "234"
+  ],
+  "test": [
+   "105",
+   "115",
+   "122",
+   "201",
+   "203",
+   "208",
+   "215",
+   "232"
+  ]
+ },
+ "stats": {
+  "100": {
+   "channels": [
+    "MLII",
+    "V5"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2273,
+   "n_normal": 2239,
+   "n_noise_marks": 0,
+   "paced": false
+  },
+  "101": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1865,
+   "n_normal": 1860,
+   "n_noise_marks": 8,
+   "paced": false
+  },
+  "102": {
+   "channels": [
+    "V5",
+    "V2"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2187,
+   "n_normal": 99,
+   "n_noise_marks": 0,
+   "paced": true
+  },
+  "103": {
+   "channels": [
+    "MLII",
+    "V2"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2084,
+   "n_normal": 2082,
+   "n_noise_marks": 6,
+   "paced": false
+  },
+  "104": {
+   "channels": [
+    "V5",
+    "V2"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2229,
+   "n_normal": 163,
+   "n_noise_marks": 37,
+   "paced": true
+  },
+  "105": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2572,
+   "n_normal": 2526,
+   "n_noise_marks": 118,
+   "paced": false
+  },
+  "106": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2027,
+   "n_normal": 1507,
+   "n_noise_marks": 30,
+   "paced": false
+  },
+  "107": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2137,
+   "n_normal": 0,
+   "n_noise_marks": 2,
+   "paced": true
+  },
+  "108": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1763,
+   "n_normal": 1739,
+   "n_noise_marks": 49,
+   "paced": false
+  },
+  "109": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2532,
+   "n_normal": 0,
+   "n_noise_marks": 2,
+   "paced": false
+  },
+  "111": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2124,
+   "n_normal": 0,
+   "n_noise_marks": 8,
+   "paced": false
+  },
+  "112": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2539,
+   "n_normal": 2537,
+   "n_noise_marks": 10,
+   "paced": false
+  },
+  "113": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1795,
+   "n_normal": 1789,
+   "n_noise_marks": 0,
+   "paced": false
+  },
+  "114": {
+   "channels": [
+    "V5",
+    "MLII"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1879,
+   "n_normal": 1820,
+   "n_noise_marks": 8,
+   "paced": false
+  },
+  "115": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1953,
+   "n_normal": 1953,
+   "n_noise_marks": 8,
+   "paced": false
+  },
+  "116": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2412,
+   "n_normal": 2302,
+   "n_noise_marks": 8,
+   "paced": false
+  },
+  "117": {
+   "channels": [
+    "MLII",
+    "V2"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1535,
+   "n_normal": 1534,
+   "n_noise_marks": 3,
+   "paced": false
+  },
+  "118": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2278,
+   "n_normal": 0,
+   "n_noise_marks": 12,
+   "paced": false
+  },
+  "119": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1987,
+   "n_normal": 1543,
+   "n_noise_marks": 4,
+   "paced": false
+  },
+  "121": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1863,
+   "n_normal": 1861,
+   "n_noise_marks": 12,
+   "paced": false
+  },
+  "122": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2476,
+   "n_normal": 2476,
+   "n_noise_marks": 2,
+   "paced": false
+  },
+  "123": {
+   "channels": [
+    "MLII",
+    "V5"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1518,
+   "n_normal": 1515,
+   "n_noise_marks": 0,
+   "paced": false
+  },
+  "124": {
+   "channels": [
+    "MLII",
+    "V4"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1619,
+   "n_normal": 0,
+   "n_noise_marks": 2,
+   "paced": false
+  },
+  "200": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2601,
+   "n_normal": 1743,
+   "n_noise_marks": 43,
+   "paced": false
+  },
+  "201": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1963,
+   "n_normal": 1625,
+   "n_noise_marks": 4,
+   "paced": false
+  },
+  "202": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2136,
+   "n_normal": 2061,
+   "n_noise_marks": 2,
+   "paced": false
+  },
+  "203": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2980,
+   "n_normal": 2529,
+   "n_noise_marks": 83,
+   "paced": false
+  },
+  "205": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2656,
+   "n_normal": 2571,
+   "n_noise_marks": 3,
+   "paced": false
+  },
+  "207": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1860,
+   "n_normal": 0,
+   "n_noise_marks": 17,
+   "paced": false
+  },
+  "208": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2955,
+   "n_normal": 1586,
+   "n_noise_marks": 32,
+   "paced": false
+  },
+  "209": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 3005,
+   "n_normal": 2621,
+   "n_noise_marks": 26,
+   "paced": false
+  },
+  "210": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2650,
+   "n_normal": 2423,
+   "n_noise_marks": 18,
+   "paced": false
+  },
+  "212": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2748,
+   "n_normal": 923,
+   "n_noise_marks": 14,
+   "paced": false
+  },
+  "213": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 3251,
+   "n_normal": 2641,
+   "n_noise_marks": 0,
+   "paced": false
+  },
+  "214": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2262,
+   "n_normal": 0,
+   "n_noise_marks": 9,
+   "paced": false
+  },
+  "215": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 3363,
+   "n_normal": 3195,
+   "n_noise_marks": 30,
+   "paced": false
+  },
+  "217": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2208,
+   "n_normal": 244,
+   "n_noise_marks": 5,
+   "paced": true
+  },
+  "219": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2154,
+   "n_normal": 2082,
+   "n_noise_marks": 0,
+   "paced": false
+  },
+  "220": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2048,
+   "n_normal": 1954,
+   "n_noise_marks": 4,
+   "paced": false
+  },
+  "221": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2427,
+   "n_normal": 2031,
+   "n_noise_marks": 12,
+   "paced": false
+  },
+  "222": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2483,
+   "n_normal": 2062,
+   "n_noise_marks": 15,
+   "paced": false
+  },
+  "223": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2605,
+   "n_normal": 2029,
+   "n_noise_marks": 10,
+   "paced": false
+  },
+  "228": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2053,
+   "n_normal": 1688,
+   "n_noise_marks": 44,
+   "paced": false
+  },
+  "230": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2256,
+   "n_normal": 2255,
+   "n_noise_marks": 3,
+   "paced": false
+  },
+  "231": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1571,
+   "n_normal": 314,
+   "n_noise_marks": 0,
+   "paced": false
+  },
+  "232": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 1780,
+   "n_normal": 0,
+   "n_noise_marks": 35,
+   "paced": false
+  },
+  "233": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 3079,
+   "n_normal": 2230,
+   "n_noise_marks": 2,
+   "paced": false
+  },
+  "234": {
+   "channels": [
+    "MLII",
+    "V1"
+   ],
+   "fs": 360.0,
+   "n_samples": 650000,
+   "n_beats": 2753,
+   "n_normal": 2700,
+   "n_noise_marks": 8,
+   "paced": false
+  }
+ }
+}

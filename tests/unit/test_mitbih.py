@@ -1,0 +1,239 @@
+"""Step 3.4: MIT-BIH loader, label rules and the split by record (tested on small files written with wfdb)."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+wfdb = pytest.importorskip("wfdb")
+
+from ecg_phase_ai.config import load_config
+from ecg_phase_ai.cycle_analysis import match_beats
+from ecg_phase_ai.datasets import (
+    DatasetError,
+    MitbihRecord,
+    build_protocol,
+    label_windows,
+    load_mitbih_record,
+    load_protocol,
+    record_stats,
+    save_protocol,
+    verify_protocol,
+    window_label,
+)
+from ecg_phase_ai.datasets.mitbih import BEAT_SYMBOLS, record_group, split_annotations
+from ecg_phase_ai.generator import generate_normal_ecg
+
+FS = 360.0
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="module")
+def mitdir(tmp_path_factory):
+    """Two small MIT-BIH-like records: 100 (MLII second, like record 114) and 200 (no MLII, paced)."""
+    d = tmp_path_factory.mktemp("mit")
+    cfg = load_config()
+    sim = generate_normal_ecg(cfg, 40.0, heart_rate_bpm=75.0, seed=1)
+    sig = np.column_stack([sim.signal, sim.signal * 0.5])  # V1 first, MLII second, MLII has half amplitude
+    wfdb.wrsamp("100", fs=360, units=["mV", "mV"], sig_name=["V1", "MLII"], p_signal=sig, fmt=["16", "16"], write_dir=str(d))
+    r = sim.r_samples
+    symbols = np.array(["N"] * len(r))
+    symbols[3] = "V"
+    symbols[6] = "L"
+    samples = np.concatenate([r, [1000, 5000, 9000]])  # a rhythm change, a noise mark, a non-conducted P
+    symbols = np.concatenate([symbols, ["+", "~", "x"]])
+    order = np.argsort(samples)
+    wfdb.wrann("100", "atr", samples[order], symbols[order], write_dir=str(d))
+    wfdb.wrsamp("200", fs=360, units=["mV", "mV"], sig_name=["V5", "V2"], p_signal=sig, fmt=["16", "16"], write_dir=str(d))
+    wfdb.wrann("200", "atr", r, np.array(["/"] * len(r)), write_dir=str(d))
+    return d, sim
+
+
+# ---------------------------------------------------------------- annotations
+def test_split_annotations_keeps_beats_and_noise_only():
+    samples = [10, 20, 30, 40, 50, 60, 70]
+    symbols = ["N", "+", "V", "~", "x", "|", '"']
+    bs, bsym, ns, nsym = split_annotations(samples, symbols)
+    assert list(bs) == [10, 30] and list(bsym) == ["N", "V"]
+    assert list(ns) == [40, 60] and list(nsym) == ["~", "|"]
+
+
+def test_beat_symbols_exclude_non_beats():
+    for symbol in "+~|x[]!\"":
+        assert symbol not in BEAT_SYMBOLS
+    for symbol in "NLRVAFfj/":
+        assert symbol in BEAT_SYMBOLS
+
+
+# ---------------------------------------------------------------- reading
+def test_channel_is_chosen_by_name_not_position(mitdir):
+    d, sim = mitdir
+    rec = load_mitbih_record(d, "100")
+    assert rec.channel == "MLII" and rec.fs == FS
+    assert np.max(np.abs(rec.signal - sim.signal * 0.5)) < 1e-3  # the second channel was read
+    assert len(rec.beat_samples) == len(sim.r_samples)
+    assert set(rec.beat_symbols) == {"N", "V", "L"}
+    assert list(rec.noise_samples) == [5000] and list(rec.noise_symbols) == ["~"]
+
+
+def test_missing_channel_and_missing_record_raise(mitdir):
+    d, _ = mitdir
+    with pytest.raises(DatasetError, match="no channel MLII"):
+        load_mitbih_record(d, "200")
+    with pytest.raises(DatasetError, match="not in"):
+        load_mitbih_record(d, "999")
+
+
+def test_record_stats(mitdir):
+    d, sim = mitdir
+    a, b = record_stats(d, "100"), record_stats(d, "200")
+    assert a["channels"] == ["V1", "MLII"] and not a["paced"]
+    assert a["n_beats"] == len(sim.r_samples) and a["n_normal"] == a["n_beats"] - 2
+    assert a["n_noise_marks"] == 1
+    assert b["paced"] and b["symbols"] == {"/": len(sim.r_samples)}
+
+
+# ---------------------------------------------------------------- window labels
+def make_record(beats, noise=()):
+    beats = list(beats)
+    return MitbihRecord(
+        "x", FS, "MLII", np.zeros(10000),
+        np.array([s for s, _ in beats], dtype=np.int64), np.array([c for _, c in beats], dtype="U1"),
+        np.array([s for s, _ in noise], dtype=np.int64), np.array([c for _, c in noise], dtype="U1"),
+    )
+
+
+def test_window_label_rules():
+    rec = make_record([(100, "N"), (500, "N"), (900, "V"), (1500, "L"), (3000, "N")], noise=[(2500, "~")])
+    assert window_label(rec, 0, 800) == "normal"
+    assert window_label(rec, 0, 1000) == "pathology"  # a V beat inside
+    assert window_label(rec, 1400, 1600) == "pathology"  # L (bundle branch block) is not normal under the strict rule
+    assert window_label(rec, 2000, 2400) == "empty"  # no beat
+    assert window_label(rec, 2400, 3100) == "artifact"  # noise mark wins over beats
+    assert window_label(rec, 3000, 3001) == "normal"  # [start, stop): the start is inside
+    assert window_label(rec, 0, 100) == "empty"  # [start, stop): the stop is outside
+    with pytest.raises(ValueError):
+        window_label(rec, 10, 10)
+
+
+def test_label_windows_covers_complete_windows():
+    rec = make_record([(s, "N") for s in range(100, 10000, 300)])
+    starts, labels = label_windows(rec, 1000, 500)
+    assert list(starts) == list(range(0, 9001, 500)) and len(labels) == len(starts)
+    assert set(labels) == {"normal"}
+    with pytest.raises(ValueError):
+        label_windows(rec, 0, 10)
+
+
+def test_record_group_thresholds():
+    assert record_group(100, 90) == "mostly_normal"
+    assert record_group(100, 89) == "mixed"
+    assert record_group(100, 30) == "mixed"
+    assert record_group(100, 29) == "mostly_abnormal"
+    assert record_group(0, 0) == "mostly_abnormal"
+
+
+# ---------------------------------------------------------------- protocol
+def stats_like_the_database():
+    """44 usable records + 2 paced + 2 without MLII: the same sizes of groups as the real database (22 / 14 / 8)."""
+    stats = {}
+    for i in range(22):
+        stats[f"{100 + i}"] = dict(channels=["MLII", "V1"], paced=False, n_beats=2000, n_normal=1950)
+    for i in range(14):
+        stats[f"{200 + i}"] = dict(channels=["MLII", "V1"], paced=False, n_beats=2000, n_normal=1400)
+    for i in range(8):
+        stats[f"{300 + i}"] = dict(channels=["MLII", "V1"], paced=False, n_beats=2000, n_normal=10)
+    stats["400"] = dict(channels=["MLII", "V1"], paced=True, n_beats=2000, n_normal=100)
+    stats["401"] = dict(channels=["MLII", "V1"], paced=True, n_beats=2000, n_normal=100)
+    stats["402"] = dict(channels=["V5", "V2"], paced=False, n_beats=2000, n_normal=1900)
+    stats["403"] = dict(channels=["V5", "V2"], paced=True, n_beats=2000, n_normal=100)
+    return stats
+
+
+def test_protocol_excludes_and_splits_by_record():
+    stats = stats_like_the_database()
+    p = build_protocol(stats)
+    assert p["excluded"] == {"400": "paced beats", "401": "paced beats", "402": "no channel MLII", "403": "no channel MLII"}
+    sizes = {k: len(v) for k, v in p["splits"].items()}
+    assert sizes == {"train": 26, "val": 10, "test": 8}
+    everything = [r for v in p["splits"].values() for r in v]
+    assert len(everything) == len(set(everything)) == 44  # nobody twice, nobody lost
+    assert not set(everything) & set(p["excluded"])
+    for g in ("mostly_normal", "mixed", "mostly_abnormal"):  # every split has records of every group
+        for split in p["splits"]:
+            assert any(p["group_of"][r] == g for r in p["splits"][split]), (g, split)
+
+
+def test_protocol_is_reproducible_and_depends_on_seed():
+    stats = stats_like_the_database()
+    assert build_protocol(stats, seed=1) == build_protocol(stats, seed=1)
+    assert build_protocol(stats, seed=1)["splits"] != build_protocol(stats, seed=2)["splits"]
+
+
+def test_protocol_validation():
+    stats = stats_like_the_database()
+    with pytest.raises(DatasetError, match="sum to 1"):
+        build_protocol(stats, fractions={"train": 0.5, "val": 0.2, "test": 0.2})
+    stats["500"] = dict(channels=["MLII"], paced=False, n_beats=0, n_normal=0)
+    assert build_protocol(stats)["excluded"]["500"] == "no beat annotations"
+
+
+def test_verify_protocol_detects_leaks():
+    p = build_protocol(stats_like_the_database())
+    verify_protocol(p)
+    bad = json.loads(json.dumps(p))
+    bad["splits"]["test"].append(bad["splits"]["train"][0])
+    with pytest.raises(DatasetError, match="both"):
+        verify_protocol(bad)
+    bad = json.loads(json.dumps(p))
+    bad["splits"]["val"].append("400")
+    with pytest.raises(DatasetError, match="excluded"):
+        verify_protocol(bad)
+    bad = json.loads(json.dumps(p))
+    bad["splits"]["val"].pop()
+    with pytest.raises(DatasetError, match="not assigned"):
+        verify_protocol(bad)
+
+
+def test_protocol_roundtrip_and_errors(tmp_path):
+    p = build_protocol(stats_like_the_database())
+    path = tmp_path / "meta" / "protocol.json"
+    save_protocol(p, path)
+    assert load_protocol(path) == json.loads(json.dumps(p))
+    with pytest.raises(DatasetError, match="not found"):
+        load_protocol(tmp_path / "none.json")
+    path.write_text("{ not json", encoding="utf-8")
+    with pytest.raises(DatasetError, match="valid JSON"):
+        load_protocol(path)
+    path.write_text(json.dumps({**p, "version": 99}), encoding="utf-8")
+    with pytest.raises(DatasetError, match="version"):
+        load_protocol(path)
+
+
+# ---------------------------------------------------------------- matching and the evaluation script
+def test_match_beats():
+    pairs, missed, extra = match_beats([100, 200, 300], [102, 250, 301], 5)
+    assert pairs == [(0, 0), (2, 2)] and missed == [1] and extra == [1]
+    assert match_beats([], [5], 3) == ([], [], [0])
+    assert match_beats([5], [], 3) == ([], [0], [])
+    pairs, _, extra = match_beats([100], [98, 102], 5)  # one-to-one: the second detection is extra
+    assert pairs == [(0, 0)] and extra == [1]
+
+
+def test_evaluation_script_runs_on_small_records(mitdir, tmp_path):
+    d, _ = mitdir
+    stats = {"100": record_stats(d, "100")}
+    protocol = build_protocol({**stats, **{f"x{i}": dict(stats["100"]) for i in range(2)}})
+    # only record 100 exists on disk: evaluate it explicitly
+    path = tmp_path / "p.json"
+    save_protocol(protocol, path)
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evaluate_rpeaks_mitbih.py"), "--dir", str(d), "--protocol", str(path),
+         "--splits", "train", "--records", "100", "--no-reference"],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert out.returncode == 0, out.stderr
+    assert "ours (streaming, causal)" in out.stdout and "100:" in out.stdout

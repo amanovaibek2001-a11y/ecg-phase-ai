@@ -175,3 +175,19 @@
 | `anomalies.yaml` | размещение событий, уровни патологии |
 | `artifacts.yaml` | уровни артефактов, частота сети, фоновый шум |
 | `dataset.yaml` | число записей, длительность, профили, разбиение, master seed |
+
+---
+
+## 9. Протокол MIT-BIH (`data/metadata/mitbih_protocol.json`, Phase 3, шаг 3.4)
+
+Создаётся `scripts/build_mitbih_protocol.py`; правила — TD-28.
+
+| Поле | Содержимое |
+|---|---|
+| `version` | версия формата (1) |
+| `database`, `channel`, `seed`, `fractions` | база (`mitdb`), канал (`MLII`), seed разбиения, доли train/val/test |
+| `rules` | символы ударов и шума, правила групп и меток окон (в виде текста) |
+| `excluded` | исключённые записи и причина (`paced beats`, `no channel MLII`, `no beat annotations`) |
+| `group_of` | группа каждой включённой записи: `mostly_normal`, `mixed`, `mostly_abnormal` |
+| `splits` | списки записей `train`, `val`, `test` (без пересечений) |
+| `stats` | по записи: каналы, `fs`, `n_samples`, `n_beats`, `n_normal`, `n_noise_marks`, `paced` |

@@ -21,7 +21,7 @@ from collections import defaultdict
 import numpy as np
 
 from ecg_phase_ai.config import ConfigError, load_config
-from ecg_phase_ai.cycle_analysis import RPeakDetector
+from ecg_phase_ai.cycle_analysis import RPeakDetector, match_beats
 from ecg_phase_ai.datasets import load_record, load_splits
 from ecg_phase_ai.preprocessing import CausalFilter, PreprocessingError
 
@@ -43,22 +43,7 @@ TYPES = {
 }
 
 
-def match(truth: np.ndarray, found: np.ndarray, tolerance: int):
-    """One-to-one nearest matching of sorted position arrays. Returns (pairs, unmatched truth, unmatched found)."""
-    pairs, i, j = [], 0, 0
-    while i < len(truth) and j < len(found):
-        delta = found[j] - truth[i]
-        if abs(delta) <= tolerance:
-            pairs.append((i, j))
-            i += 1
-            j += 1
-        elif delta < -tolerance:
-            j += 1
-        else:
-            i += 1
-    matched_t = {a for a, _ in pairs}
-    matched_f = {b for _, b in pairs}
-    return pairs, [k for k in range(len(truth)) if k not in matched_t], [k for k in range(len(found)) if k not in matched_f]
+match = match_beats  # shared with the MIT-BIH evaluation
 
 
 def evaluate(dataset_dir, split, config, tolerance_ms):
