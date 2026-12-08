@@ -1,0 +1,19 @@
+# Streaming R-peak detector in the spirit of Pan-Tompkins (SRS 8.2, TD-15, TD-27).
+# Starting values from the original method: practical reference points, not claimed to be optimal.
+# Pipeline: band-pass -> five-point derivative -> squaring -> moving-window integration ->
+# adaptive thresholds (signal peak / noise peak) -> refractory period, T-wave check, search-back.
+# The exact position of R is found in the buffered input signal (past data only).
+
+band_low_hz: 5.0
+band_high_hz: 15.0
+band_order: 2
+integration_window_s: 0.15
+refractory_s: 0.2
+t_wave_window_s: 0.36
+t_slope_ratio: 0.5
+learning_s: 2.0         # thresholds start from the first seconds: beats found there are reported at the end of this time
+threshold_factor: 0.25
+searchback_factor: 1.66
+localization_window_s: 0.3   # R is searched this far before the decision peak (a wide QRS delays that peak)
+rr_history: 8
+buffer_s: 10.0

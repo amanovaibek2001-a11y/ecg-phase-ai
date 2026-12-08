@@ -58,6 +58,13 @@ python scripts\generate_dataset.py --out data\generated\quality_eval --counts no
 python scripts\evaluate_quality.py data\generated\quality_eval   # доли найденных артефактов по train и val
 ```
 
+## Детектор R-пиков (Phase 3, шаг 3.3)
+
+```powershell
+python scripts\plot_rpeaks.py                                   # три записи: норма, преждевременный удар, шум
+python scripts\evaluate_rpeaks.py data\generated\quality_eval   # Se и PPV по train и val, допуск 50 мс
+```
+
 ## Статус реализации
 
 | Фаза | Статус |
@@ -65,7 +72,7 @@ python scripts\evaluate_quality.py data\generated\quality_eval   # доли на
 | 0. Планирование | утверждена |
 | 1. Окружение | утверждена |
 | 2. Генератор ЭКГ | утверждена |
-| 3. Обработка сигнала | в работе (шаги 3.1–3.2 выполнены) |
+| 3. Обработка сигнала | в работе (шаги 3.1–3.3 выполнены) |
 | 4–10 | не начаты |
 
 Нереализованные функции не показываются как работающие.

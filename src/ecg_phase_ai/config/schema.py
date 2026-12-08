@@ -556,6 +556,47 @@ class PreprocessingConfig:
 
 
 @dataclass(frozen=True)
+class RPeakConfig:
+    """configs/rpeak.yaml: streaming R-peak detector in the spirit of Pan-Tompkins (SRS 8.2, TD-15, TD-27).
+
+    Starting values from the original method; not claimed to be optimal. Tuned only on TRAIN records.
+    """
+
+    band_low_hz: float = 5.0  # band-pass that keeps the energy of the QRS complex
+    band_high_hz: float = 15.0
+    band_order: int = 2  # Butterworth order of each edge
+    integration_window_s: float = 0.15  # moving-window integration of the squared derivative
+    refractory_s: float = 0.2  # no second beat this soon after a beat
+    t_wave_window_s: float = 0.36  # a candidate this soon after a beat is checked against the T wave
+    t_slope_ratio: float = 0.5  # ... it is a T wave if its slope is below this share of the previous QRS slope
+    learning_s: float = 2.0  # thresholds are initialised from this many seconds at the start
+    threshold_factor: float = 0.25  # threshold = noise + factor * (signal - noise)
+    searchback_factor: float = 1.66  # look back for a missed beat after this many average RR intervals
+    localization_window_s: float = 0.3  # R is searched this far before the decision peak of the energy curve
+    rr_history: int = 8  # number of last RR intervals in the average
+    buffer_s: float = 10.0  # how much of the past is kept for localisation and search-back
+
+    def __post_init__(self) -> None:
+        _check_range("band_low_hz", self.band_low_hz, strictly_above=0.0)
+        _check_range("band_high_hz", self.band_high_hz, strictly_above=0.0)
+        if self.band_high_hz <= self.band_low_hz:
+            raise ConfigError("'band_high_hz' must be above 'band_low_hz'")
+        _check_int("band_order", self.band_order, minimum=1)
+        _check_range("integration_window_s", self.integration_window_s, minimum=0.02, maximum=1.0)
+        _check_range("refractory_s", self.refractory_s, minimum=0.05, maximum=1.0)
+        _check_range("t_wave_window_s", self.t_wave_window_s, minimum=0.05, maximum=2.0)
+        if self.t_wave_window_s < self.refractory_s:
+            raise ConfigError("'t_wave_window_s' must not be shorter than 'refractory_s'")
+        _check_range("t_slope_ratio", self.t_slope_ratio, minimum=0.0, maximum=1.0)
+        _check_range("learning_s", self.learning_s, minimum=0.5, maximum=30.0)
+        _check_range("threshold_factor", self.threshold_factor, strictly_above=0.0, maximum=1.0)
+        _check_range("searchback_factor", self.searchback_factor, minimum=1.0, maximum=5.0)
+        _check_range("localization_window_s", self.localization_window_s, minimum=0.05, maximum=1.0)
+        _check_int("rr_history", self.rr_history, minimum=2)
+        _check_range("buffer_s", self.buffer_s, minimum=3.0, maximum=120.0)
+
+
+@dataclass(frozen=True)
 class AppConfig:
     """All configuration sections together."""
 
@@ -569,3 +610,4 @@ class AppConfig:
     artifacts: ArtifactConfig
     dataset: DatasetConfig
     preprocessing: PreprocessingConfig
+    rpeak: RPeakConfig

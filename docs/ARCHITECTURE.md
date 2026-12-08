@@ -361,5 +361,6 @@ ecg-phase-ai/
 | `datasets` (синтетические наборы: NPZ/JSON/CSV, разбиение по записям, проверка) | реализовано (Phase 2); MIT-BIH/WFDB — не реализовано (Phase 3) |
 | Технический прототип связи UI ↔ движок | временный, реализован (Phase 1); заменяется в Phase 7 и 8 |
 | `preprocessing` (каузальные фильтры, нормализация, оценка качества по блокам) | реализовано (Phase 3, шаги 3.1–3.2); проверки по R-пикам — шаг 3.6 |
-| `cycle_analysis`, `phase`, `features`, `pipeline`, `models`, `training`, `detection`, `alerts`, `streaming` (реальный движок), `evaluation` | не реализовано |
+| `cycle_analysis` (потоковый детектор R-пиков) | реализовано (Phase 3, шаг 3.3); циклы, RR, калибровка — позже |
+| `phase`, `features`, `pipeline`, `models`, `training`, `detection`, `alerts`, `streaming` (реальный движок), `evaluation` | не реализовано |
 | Страницы раздела 10 (кроме технического прототипа) | не реализовано |

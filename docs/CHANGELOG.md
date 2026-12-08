@@ -42,3 +42,6 @@
   `FrozenNormalizer`, `RollingNormalizer`, `QualityAssessor`), секция конфигурации `preprocessing` (`configs/preprocessing.yaml`),
   `scripts/plot_preprocessing.py`, `scripts/evaluate_quality.py`, `tests/unit/test_preprocessing.py` (53 теста).
   TD-24…TD-26, риски R-31, R-32 (R-10 → «Снижается»), METHODOLOGY 4.1. Нерешено: насыщение не находится блочной статистикой, пороги не проверены на реальных данных.
+- Шаг 3.3 (поставка B): `ecg_phase_ai.cycle_analysis` (`RPeakDetector`, `RPeak`), секция конфигурации `rpeak` (`configs/rpeak.yaml`),
+  `scripts/evaluate_rpeaks.py`, `scripts/plot_rpeaks.py`, `tests/unit/test_rpeak.py` (25 тестов). TD-27, риск R-33 (R-12 → «Снижается»),
+  METHODOLOGY 5.1. Нерешено: на реальных данных не проверено; мало преждевременных ударов в оценке.

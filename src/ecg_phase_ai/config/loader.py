@@ -16,6 +16,7 @@ from .schema import (
     DatasetConfig,
     GeneratorConfig,
     PreprocessingConfig,
+    RPeakConfig,
     SignalConfig,
     StorageConfig,
     StreamingConfig,
@@ -35,6 +36,7 @@ SECTIONS: dict[str, tuple[str, type]] = {
     "artifacts": ("artifacts.yaml", ArtifactConfig),
     "dataset": ("dataset.yaml", DatasetConfig),
     "preprocessing": ("preprocessing.yaml", PreprocessingConfig),
+    "rpeak": ("rpeak.yaml", RPeakConfig),
 }
 
 
