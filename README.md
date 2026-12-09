@@ -109,7 +109,7 @@ python scripts\evaluate_test_once.py     # ОДИН раз, когда ниче�
 
 Шаг 4.3: `ecg_phase_ai.phase.CausalPhase` из выхода фильтра Гильберта даёт амплитуду, свёрнутую и развёрнутую фазу, мгновенную частоту и маски (`valid`, `frequency_valid`; порог — `mask_min_amplitude` · опорная амплитуда R). Значения не заменяются, ненадёжные отсчёты помечены маской.
 
-Шаг 4.4: варианты фазы V1 (широкая полоса), V2 (узкая полоса 5–15 Гц перед фильтром Гильберта) и V3 (фаза цикла 0…2π между R-пиками): `ecg_phase_ai.phase.CausalPhaseVariant`, `CyclePhaseBuilder`. Измерение свойств на train и val: `python scripts\evaluate_phase_variants.py --synthetic data\generated\quality_eval` (test недоступен).
+Шаг 4.4: варианты фазы V1 (широкая полоса), V2 (узкая полоса 5–15 Гц перед фильтром Гильберта) и V3 (фаза цикла 0…2π между R-пиками): `ecg_phase_ai.phase.CausalPhaseVariant`, `CyclePhaseBuilder`. Полоса V2 5–15 Гц подтверждена на train и val (METHODOLOGY 6.2). Измерение свойств: `python scripts\evaluate_phase_variants.py --synthetic data\generated\quality_eval` (test недоступен).
 
 ```powershell
 python scripts\evaluate_hilbert.py --synthetic data\generated\quality_eval --splits train
