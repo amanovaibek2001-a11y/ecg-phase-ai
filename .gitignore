@@ -30,3 +30,4 @@ experiments/results/*
 experiments/logs/*
 !experiments/results/.gitkeep
 !experiments/logs/.gitkeep
+reports/
