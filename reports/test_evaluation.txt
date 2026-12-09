@@ -1,0 +1,72 @@
+TEST evaluation, 8 records: 105, 115, 122, 201, 203, 208, 215, 232
+  105: 2572 beats, ours TP 2528 FN 44 FP 88; reference FN 10 FP 39
+  115: 1952 beats, ours TP 1952 FN 0 FP 0; reference FN 0 FP 0
+  122: 2475 beats, ours TP 2475 FN 0 FP 0; reference FN 0 FP 1
+  201: 1963 beats, ours TP 1916 FN 47 FP 5; reference FN 76 FP 0
+  203: 2980 beats, ours TP 2898 FN 82 FP 37; reference FN 77 FP 28
+  208: 2954 beats, ours TP 2701 FN 253 FP 236; reference FN 913 FP 671
+  215: 3362 beats, ours TP 3361 FN 1 FP 0; reference FN 2 FP 0
+  232: 1780 beats, ours TP 1780 FN 0 FP 2; reference FN 1 FP 2
+== test, tolerance 50 ms, 8 records   (test split: use it once, never tune on it)
+  detector                             beats      TP     FN     FP   Se, %  PPV, %
+  ours (streaming, causal)             20038   19611    427    368   97.87   98.16
+  wfdb xqrs_detect (offline reference)   20038   18959   1079    741   94.62   96.24
+  per record (ours): Se median 99.13, min 91.44; PPV median 99.81, min 91.96
+  ours, Se by annotation symbol (N normal, L/R bundle branch block, V ventricular, A atrial premature, F/f fusion, ...):
+    N:  15886 beats, Se  99.42 %  (missed 92)
+    V:   1839 beats, Se  84.61 %  (missed 283)
+    A:   1415 beats, Se 100.00 %  (missed 0)
+    R:    397 beats, Se 100.00 %  (missed 0)
+    F:    377 beats, Se  99.47 %  (missed 2)
+    a:     99 beats, Se  54.55 %  (missed 45)
+  ours, errors near noise marks (within 5 s): FN 85 near / 342 elsewhere; FP 84 near / 284 elsewhere
+  ours, R position error vs annotation, ms: median +2.8, 95% of |error| below 11.1
+  ours, latency, ms: median 106, 95% 147, max 1872
+  records with most errors (ours):  208: FN 253 FP 236 of 2954; 105: FN 44 FP 88 of 2572; 203: FN 82 FP 37 of 2980; 201: FN 47 FP 5 of 1963; 232: FN 0 FP 2 of 1780; 215: FN 1 FP 0 of 3362; 115: FN 0 FP 0 of 1952; 122: FN 0 FP 0 of 2475
+  105: 2572 beats, ours TP 2566 FN 6 FP 50; reference FN 4 FP 33
+  115: 1952 beats, ours TP 1952 FN 0 FP 0; reference FN 0 FP 0
+  122: 2475 beats, ours TP 2475 FN 0 FP 0; reference FN 0 FP 1
+  201: 1963 beats, ours TP 1921 FN 42 FP 0; reference FN 76 FP 0
+  203: 2980 beats, ours TP 2920 FN 60 FP 15; reference FN 66 FP 17
+  208: 2954 beats, ours TP 2933 FN 21 FP 4; reference FN 248 FP 6
+  215: 3362 beats, ours TP 3361 FN 1 FP 0; reference FN 2 FP 0
+  232: 1780 beats, ours TP 1780 FN 0 FP 2; reference FN 1 FP 2
+== test, tolerance 150 ms, 8 records   (test split: use it once, never tune on it)
+  detector                             beats      TP     FN     FP   Se, %  PPV, %
+  ours (streaming, causal)             20038   19908    130     71   99.35   99.64
+  wfdb xqrs_detect (offline reference)   20038   19641    397     59   98.02   99.70
+  per record (ours): Se median 99.87, min 97.86; PPV median 99.94, min 98.09
+  ours, Se by annotation symbol (N normal, L/R bundle branch block, V ventricular, A atrial premature, F/f fusion, ...):
+    N:  15886 beats, Se  99.72 %  (missed 45)
+    V:   1839 beats, Se  97.93 %  (missed 38)
+    A:   1415 beats, Se 100.00 %  (missed 0)
+    R:    397 beats, Se 100.00 %  (missed 0)
+    F:    377 beats, Se  99.47 %  (missed 2)
+    a:     99 beats, Se  58.59 %  (missed 41)
+  ours, errors near noise marks (within 5 s): FN 49 near / 81 elsewhere; FP 48 near / 23 elsewhere
+  ours, R position error vs annotation, ms: median +2.8, 95% of |error| below 22.2
+  ours, latency, ms: median 106, 95% 150, max 1872
+  records with most errors (ours):  203: FN 60 FP 15 of 2980; 105: FN 6 FP 50 of 2572; 201: FN 42 FP 0 of 1963; 208: FN 21 FP 4 of 2954; 232: FN 0 FP 2 of 1780; 215: FN 1 FP 0 of 3362; 115: FN 0 FP 0 of 1952; 122: FN 0 FP 0 of 2475
+
+== test (8 records, 1-s blocks, thresholds of configs/preprocessing.yaml)
+  normal     blocks flagged     48/10153  =   0.5%   (noisy 48)
+  pathology  blocks flagged     48/3324   =   1.4%   (noisy 48)
+  artifact   blocks flagged     14/297    =   4.7%   (noisy 14)
+  normal blocks farther than 10 s from any noise mark, flagged     12/8275   =   0.1%   (false alarms)
+  records with most flagged normal/pathology blocks: 203: 35 of 1718; 232: 34 of 1366; 215: 19 of 1776; 208: 4 of 1773; 105: 4 of 1690
+
+R-peak dropout check, limit 3 s
+== test (8 records, 4.01 h): 35 closed gaps, 6 justified (no annotated beat inside), 29 unjustified (detector lost beats)
+   time under an open or closed gap flag: 0.93 % of the record time
+   record 232:   1051.3 -   1057.2 s,   5.9 s, annotated beats inside: 1
+   record 232:   1417.9 -   1423.6 s,   5.7 s, annotated beats inside: 1
+   record 232:   1250.8 -   1256.5 s,   5.6 s, annotated beats inside: 0
+   record 208:   1383.4 -   1388.6 s,   5.3 s, annotated beats inside: 8
+   record 232:   1699.3 -   1703.8 s,   4.5 s, annotated beats inside: 1
+   record 232:   1329.1 -   1333.6 s,   4.4 s, annotated beats inside: 0
+   record 232:   1101.3 -   1105.7 s,   4.4 s, annotated beats inside: 1
+   record 232:   1293.9 -   1298.2 s,   4.4 s, annotated beats inside: 1
+   record 232:   1481.7 -   1486.0 s,   4.3 s, annotated beats inside: 1
+   record 232:    952.7 -    956.9 s,   4.2 s, annotated beats inside: 1
+   record 232:   1357.0 -   1361.1 s,   4.2 s, annotated beats inside: 1
+   record 232:   1314.4 -   1318.6 s,   4.1 s, annotated beats inside: 0
