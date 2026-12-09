@@ -400,6 +400,20 @@ def test_diagnose_quality_mitbih_plot(mitdir, tmp_path):
     assert (plots / "quality_100.png").is_file() or "no clean blocks" in out.stdout
 
 
+def test_evaluate_gaps_mitbih_script(mitdir, tmp_path):
+    d, _ = mitdir
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evaluate_gaps_mitbih.py"), "--dir", str(d),
+         "--protocol", str(_one_record_protocol(d, tmp_path)), "--splits", "train", "--workers", "1"],
+        capture_output=True, text=True, timeout=300,
+    )
+    assert out.returncode == 0, out.stderr
+    assert "== train (1 records" in out.stdout and "closed gaps" in out.stdout
+    bad = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_gaps_mitbih.py"), "--splits", "test"],
+                         capture_output=True, text=True, timeout=60)
+    assert bad.returncode != 0 and "invalid choice" in bad.stderr
+
+
 def test_diagnose_quality_mitbih_script_has_no_test_split():
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / "diagnose_quality_mitbih.py"), "--splits", "test"],
                          capture_output=True, text=True, timeout=60)

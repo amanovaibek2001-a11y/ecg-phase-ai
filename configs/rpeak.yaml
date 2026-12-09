@@ -21,3 +21,4 @@ energy_smooth_s: 0.04        # energy: averaging time of the squared derivative
 confirm_window_s: 0.0        # >0: the strongest candidate within this time wins (a sharp P wave before the QRS); costs this much latency
 rr_history: 8
 buffer_s: 10.0
+gap_max_s: 3.0           # no beat for longer than this = dropout of detection (flag "rpeak_gap", step 3.6; MIT-BIH train/val: 1 of 2210 normal windows)

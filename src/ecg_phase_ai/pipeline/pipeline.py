@@ -1,6 +1,7 @@
 """The causal processing pipeline up to the cardiac cycles (TD-05, TD-30).
 
     chunk -> CausalFilter -> QualityAssessor (blocks) -> RPeakDetector -> CycleBuilder
+                                                                      \\-> GapMonitor (no beat for longer than gap_max_s)
 
 One object serves training, evaluation and the live stream, so the three cannot drift apart (TD-05). The phase
 transformation and the features are added here in Phase 4; nothing for them exists yet.
@@ -18,7 +19,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ecg_phase_ai.config import AppConfig
-from ecg_phase_ai.cycle_analysis import Cycle, CycleBuilder, RPeak, RPeakDetector
+from ecg_phase_ai.cycle_analysis import Cycle, CycleBuilder, GapMonitor, RPeak, RPeakDetector, RPeakGap
 from ecg_phase_ai.preprocessing import BlockQuality, CausalFilter, PreprocessingError, QualityAssessor
 
 
@@ -32,6 +33,8 @@ class PipelineOutput:
     blocks: list[BlockQuality]  # quality blocks completed by this chunk
     beats: list[RPeak]  # R peaks decided by this chunk
     cycles: list[Cycle]  # cycles completed by this chunk
+    gaps: list[RPeakGap]  # stretches without a beat longer than rpeak.gap_max_s closed by this chunk
+    gap_open: bool  # True while the time since the last beat exceeds rpeak.gap_max_s (at the end of this chunk)
 
 
 class Pipeline:
@@ -48,6 +51,7 @@ class Pipeline:
         self._quality = QualityAssessor(config.preprocessing, self.fs, self.scale, qrs_height=self.qrs_height)  # checks both
         self._detector = RPeakDetector(config.rpeak, self.fs)
         self._cycles = CycleBuilder()
+        self._gaps = GapMonitor(config.rpeak, self.fs)
         self._total = 0
 
     def reset(self) -> None:
@@ -56,6 +60,7 @@ class Pipeline:
         self._quality.reset()
         self._detector.reset()
         self._cycles.reset()
+        self._gaps.reset()
         self._total = 0
 
     @property
@@ -72,4 +77,5 @@ class Pipeline:
         beats = self._detector.process(filtered.raw)
         cycles = self._cycles.process(beats)
         self._total += len(x)
-        return PipelineOutput(start, filtered.signal, filtered.bad, blocks, beats, cycles)
+        gaps = self._gaps.process(beats, self._total)
+        return PipelineOutput(start, filtered.signal, filtered.bad, blocks, beats, cycles, gaps, self._gaps.open)

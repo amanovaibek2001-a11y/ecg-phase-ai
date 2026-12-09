@@ -577,6 +577,7 @@ class RPeakConfig:
     confirm_window_s: float = 0.0  # a beat is confirmed this long after its first candidate; 0 = at once (see rpeak.py)
     rr_history: int = 8  # number of last RR intervals in the average
     buffer_s: float = 10.0  # how much of the past is kept for localisation and search-back
+    gap_max_s: float = 3.0  # a stretch without any detected beat longer than this is a dropout of detection (step 3.6, TD-32)
 
     def __post_init__(self) -> None:
         _check_range("band_low_hz", self.band_low_hz, strictly_above=0.0)
@@ -600,6 +601,7 @@ class RPeakConfig:
         _check_range("energy_smooth_s", self.energy_smooth_s, strictly_above=0.0, maximum=0.5)
         _check_range("confirm_window_s", self.confirm_window_s, minimum=0.0, maximum=self.refractory_s)
         _check_int("rr_history", self.rr_history, minimum=2)
+        _check_range("gap_max_s", self.gap_max_s, minimum=1.0, maximum=60.0)
         _check_range("buffer_s", self.buffer_s, minimum=3.0, maximum=120.0)
 
 
