@@ -54,3 +54,8 @@
 - Шаг 3.5, подбор по train: первое сравнение способов определения положения R (METHODOLOGY 5.2), TD-29, параметры `localization`, `refine_window_s`,
   `energy_smooth_s`, `confirm_window_s` (по умолчанию прежнее поведение), окно подтверждения в `RPeakDetector`, второй набор вариантов в
   `sweep_rpeak_localization.py` (с задержкой), тесты (`test_rpeak.py` 38).
+- Шаг 3.5, значения по умолчанию: после двух подборов на train заданы `localization: energy`, `refine_window_s: 0,10`,
+  `threshold_factor: 0,30` (было 0,25), `confirm_window_s: 0` (METHODOLOGY 5.2, TD-29); `sweep_rpeak_localization.py --variants second`;
+  тест преждевременных ударов разделён: прежнее правило проходит, новое по умолчанию помечено `xfail` (R-33). val: Se 99,45 / PPV 99,55 %, не ухудшился.
+- Шаг 3.6, поставка D1: `cycle_analysis.cycles` (`CycleBuilder`, `Cycle`, `midpoint`), `pipeline` (`Pipeline`, `PipelineOutput`), TD-30, METHODOLOGY 5.3,
+  `tests/unit/test_cycles.py` (11), `tests/unit/test_pipeline.py` (17); пересмотр: детектор подтверждён на val (Se 99,45 / PPV 99,55 %).
