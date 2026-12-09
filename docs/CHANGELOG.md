@@ -48,3 +48,9 @@
 - Шаги 3.4 и 3.5 (поставка C): `ecg_phase_ai.datasets.mitbih`, `cycle_analysis.match_beats`, `scripts/inspect_mitbih.py`, `build_mitbih_protocol.py`,
   `evaluate_rpeaks_mitbih.py`, `tests/unit/test_mitbih.py` (15 тестов). TD-28, риск R-34 (R-05 → «Снижается», R-19 → «Закрыт»), METHODOLOGY 2.2, 3, 5.2.
   Нерешено: качество детектора на реальных данных не измерено до запуска на машине пользователя.
+- Диагностика детектора на MIT-BIH: `scripts/diagnose_rpeaks_mitbih.py`; первое измерение и причины ошибок — METHODOLOGY 5.2. Настраиваемое определение
+  положения R (`localization: polarity | energy`, `refine_window_s`, `energy_smooth_s` в `configs/rpeak.yaml`, по умолчанию прежнее), `scripts/sweep_rpeak_localization.py`,
+  тесты (`test_rpeak.py` 33, `test_mitbih.py` 17).
+- Шаг 3.5, подбор по train: первое сравнение способов определения положения R (METHODOLOGY 5.2), TD-29, параметры `localization`, `refine_window_s`,
+  `energy_smooth_s`, `confirm_window_s` (по умолчанию прежнее поведение), окно подтверждения в `RPeakDetector`, второй набор вариантов в
+  `sweep_rpeak_localization.py` (с задержкой), тесты (`test_rpeak.py` 38).

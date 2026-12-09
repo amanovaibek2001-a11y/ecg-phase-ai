@@ -55,6 +55,9 @@ class RPeakDetector:
         self._learning = int(round(config.learning_s * fs))
         self._keep = int(round(config.buffer_s * fs))
         self._loc_window = max(int(round(config.localization_window_s * fs)), 2)
+        self._refine = max(int(round(config.refine_window_s * fs)), 1)
+        self._smooth = max(int(round(config.energy_smooth_s * fs)), 1)
+        self._confirm = int(round(config.confirm_window_s * fs))
         self.reset()
 
     # ------------------------------------------------------------------ state
@@ -78,6 +81,8 @@ class RPeakDetector:
         self._votes: list[int] = []  # polarity votes of the last beats
         self._polarity = 0  # +1 upward R, -1 downward R, 0 not known yet
         self._pending: list[tuple[int, float]] = []  # noise candidates since the last beat (for search-back)
+        self._hold: tuple[int, float] | None = None  # strongest candidate of the confirmation window (position, height)
+        self._hold_anchor = 0  # position of the first candidate of the window
 
     # ------------------------------------------------------------------ public
     def process(self, chunk) -> list[RPeak]:
@@ -125,6 +130,8 @@ class RPeakDetector:
                 self._on_candidate(p, float(inner[j]), detected_at, beats)
         if not self._learned and self._total > self._learning:
             self._finish_learning(beats)
+        if self._hold is not None and self._total >= self._hold_anchor + self._confirm + 2:
+            self._flush_hold(beats)  # no later candidate can fall into the window any more
 
         overflow = len(self._raw) - self._keep
         if overflow > 0:
@@ -154,8 +161,19 @@ class RPeakDetector:
         deviation = segment - np.median(segment)
         largest = int(np.argmax(np.abs(deviation)))
         vote = 1 if deviation[largest] >= 0 else -1
+        if self.config.localization == "energy":
+            return start + self._energy_index(start, p, deviation), vote
         index = largest if not self._polarity else int(np.argmax(self._polarity * deviation))
         return start + index, vote
+
+    def _energy_index(self, start: int, p: int, deviation: np.ndarray) -> int:
+        """Centre of the steepest slope (polarity does not matter), then the largest |deviation| close to it."""
+        energy = self._slice(self._d, start, p + 1) ** 2
+        k = min(self._smooth, len(energy))
+        smooth = np.convolve(energy, np.full(k, 1.0 / k), mode="same")[: len(deviation)]
+        centre = int(np.argmax(smooth))
+        lo, hi = max(centre - self._refine, 0), min(centre + self._refine, len(deviation) - 1) + 1
+        return lo + int(np.argmax(np.abs(deviation[lo:hi])))
 
     def _accept(self, p: int, v: float, detected_at: int, weight: float, beats: list[RPeak]) -> bool:
         located = self._locate(p)
@@ -200,8 +218,28 @@ class RPeakDetector:
     def _threshold(self) -> float:
         return self._npki + self.config.threshold_factor * (self._spki - self._npki)
 
+    def _note_noise(self, p: int, v: float) -> None:
+        self._npki = 0.125 * v + 0.875 * self._npki
+        self._pending.append((p, v))
+
+    def _flush_hold(self, beats: list[RPeak]) -> None:
+        """Decide the beat of the confirmation window. The decision time is fixed by the window, not by the chunking."""
+        p, v = self._hold
+        self._hold = None
+        if not self._accept(p, v, self._hold_anchor + self._confirm + 2, 0.125, beats):
+            self._note_noise(p, v)
+
     def _on_candidate(self, p: int, v: float, detected_at: int, beats: list[RPeak]) -> None:
         cfg = self.config
+        if self._hold is not None:
+            if p <= self._hold_anchor + self._confirm:  # inside the window: the stronger candidate wins
+                if v > self._hold[1]:
+                    self._note_noise(*self._hold)  # the weaker one (for example a P wave) counts as noise
+                    self._hold = (p, v)
+                else:
+                    self._note_noise(p, v)
+                return
+            self._flush_hold(beats)
         # search-back: no beat for too long -> take the best earlier candidate above half the threshold
         if self._last_beat_p is not None and len(self._rr) >= 2 and self._pending:
             average = float(np.mean(self._rr))
@@ -218,7 +256,10 @@ class RPeakDetector:
             return  # too close to the last beat: ignored
         is_t_wave = since is not None and since < self._t_window and self._slope(p) < cfg.t_slope_ratio * self._last_slope
         if v > self._threshold() and not is_t_wave:
-            if self._accept(p, v, detected_at, 0.125, beats):
+            if self._confirm == 0:
+                if self._accept(p, v, detected_at, 0.125, beats):
+                    return
+            else:
+                self._hold, self._hold_anchor = (p, v), p
                 return
-        self._npki = 0.125 * v + 0.875 * self._npki
-        self._pending.append((p, v))
+        self._note_noise(p, v)

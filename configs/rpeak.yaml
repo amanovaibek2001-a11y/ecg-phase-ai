@@ -12,8 +12,12 @@ refractory_s: 0.2
 t_wave_window_s: 0.36
 t_slope_ratio: 0.5
 learning_s: 2.0         # thresholds start from the first seconds: beats found there are reported at the end of this time
-threshold_factor: 0.25
+threshold_factor: 0.30       # tuned on MIT-BIH train (sweeps in scripts/sweep_rpeak_localization.py); 0.40 and above lose weak beats (record 228)
 searchback_factor: 1.66
 localization_window_s: 0.3   # R is searched this far before the decision peak (a wide QRS delays that peak)
+localization: energy         # energy | polarity (energy: steepest-slope centre, then the extreme of the input around it)
+refine_window_s: 0.10        # energy: +- this much around the energy centre
+energy_smooth_s: 0.04        # energy: averaging time of the squared derivative
+confirm_window_s: 0.0        # >0: the strongest candidate within this time wins (a sharp P wave before the QRS); costs this much latency
 rr_history: 8
 buffer_s: 10.0

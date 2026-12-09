@@ -559,7 +559,7 @@ class PreprocessingConfig:
 class RPeakConfig:
     """configs/rpeak.yaml: streaming R-peak detector in the spirit of Pan-Tompkins (SRS 8.2, TD-15, TD-27).
 
-    Starting values from the original method; not claimed to be optimal. Tuned only on TRAIN records.
+    Starting values from the original method; localization, refine window and threshold tuned on MIT-BIH TRAIN records only (step 3.5).
     """
 
     band_low_hz: float = 5.0  # band-pass that keeps the energy of the QRS complex
@@ -570,9 +570,13 @@ class RPeakConfig:
     t_wave_window_s: float = 0.36  # a candidate this soon after a beat is checked against the T wave
     t_slope_ratio: float = 0.5  # ... it is a T wave if its slope is below this share of the previous QRS slope
     learning_s: float = 2.0  # thresholds are initialised from this many seconds at the start
-    threshold_factor: float = 0.25  # threshold = noise + factor * (signal - noise)
+    threshold_factor: float = 0.30  # threshold = noise + factor * (signal - noise)
     searchback_factor: float = 1.66  # look back for a missed beat after this many average RR intervals
     localization_window_s: float = 0.3  # R is searched this far before the decision peak of the energy curve
+    localization: str = "energy"  # "energy": steepest-slope centre; "polarity": extreme of the input of the majority polarity
+    refine_window_s: float = 0.10  # "energy": the extreme of the input is taken this far around the energy centre
+    energy_smooth_s: float = 0.04  # "energy": the squared derivative is averaged over this time to find the centre
+    confirm_window_s: float = 0.0  # a beat is confirmed this long after its first candidate; 0 = at once (see rpeak.py)
     rr_history: int = 8  # number of last RR intervals in the average
     buffer_s: float = 10.0  # how much of the past is kept for localisation and search-back
 
@@ -592,6 +596,11 @@ class RPeakConfig:
         _check_range("threshold_factor", self.threshold_factor, strictly_above=0.0, maximum=1.0)
         _check_range("searchback_factor", self.searchback_factor, minimum=1.0, maximum=5.0)
         _check_range("localization_window_s", self.localization_window_s, minimum=0.05, maximum=1.0)
+        if self.localization not in ("polarity", "energy"):
+            raise ConfigError("'localization' must be 'polarity' or 'energy'")
+        _check_range("refine_window_s", self.refine_window_s, strictly_above=0.0, maximum=self.localization_window_s)
+        _check_range("energy_smooth_s", self.energy_smooth_s, strictly_above=0.0, maximum=0.5)
+        _check_range("confirm_window_s", self.confirm_window_s, minimum=0.0, maximum=self.refractory_s)
         _check_int("rr_history", self.rr_history, minimum=2)
         _check_range("buffer_s", self.buffer_s, minimum=3.0, maximum=120.0)
 

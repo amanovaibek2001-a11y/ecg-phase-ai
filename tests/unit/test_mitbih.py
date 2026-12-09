@@ -237,3 +237,50 @@ def test_evaluation_script_runs_on_small_records(mitdir, tmp_path):
     )
     assert out.returncode == 0, out.stderr
     assert "ours (streaming, causal)" in out.stdout and "100:" in out.stdout
+
+
+def test_diagnosis_script_classifies_errors(mitdir, tmp_path):
+    from importlib import util
+
+    spec = util.spec_from_file_location("diagnose", ROOT / "scripts" / "diagnose_rpeaks_mitbih.py")
+    module = util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    truth = np.array([100, 500, 900, 1300, 1700])
+    found = np.array([102, 540, 905, 1700, 2500])  # 540 is 40 samples after 500: outside tol=10, inside shift=60
+    pairs, shifted, missed, extra = module.classify(truth, found, tol=10, shift=60)
+    assert pairs == [(0, 0), (2, 2), (4, 3)]  # 1700 matches 1700
+    assert shifted == [(1, 1)] and missed == [3] and extra == [4]
+
+
+def test_diagnosis_script_runs(mitdir, tmp_path):
+    d, _ = mitdir
+    stats = record_stats(d, "100")
+    protocol = build_protocol({"100": stats, "x1": dict(stats), "x2": dict(stats)})
+    protocol["splits"] = {"train": ["100", "x1", "x2"], "val": [], "test": []}
+    path = tmp_path / "p.json"
+    save_protocol(protocol, path)
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "diagnose_rpeaks_mitbih.py"), "--dir", str(d), "--protocol", str(path),
+         "--records", "100", "--out", str(tmp_path / "d.png")],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert out.returncode == 0, out.stderr
+    assert "record 100" in out.stdout and (tmp_path / "d.png").is_file()
+
+
+@pytest.mark.parametrize("variants, count", [("first", 9), ("second", 5)])
+def test_sweep_script_runs_end_to_end(mitdir, tmp_path, variants, count):
+    d, _ = mitdir
+    stats = record_stats(d, "100")
+    protocol = build_protocol({"100": stats, "x1": dict(stats), "x2": dict(stats)})
+    protocol["splits"] = {"train": ["100"], "val": [], "test": []}
+    protocol["group_of"] = {"100": "mostly_normal"}
+    protocol["excluded"] = {}
+    path = tmp_path / "p.json"
+    path.write_text(json.dumps(protocol), encoding="utf-8")
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "sweep_rpeak_localization.py"), "--dir", str(d), "--protocol", str(path), "--workers", "1", "--variants", variants],
+        capture_output=True, text=True, timeout=300,
+    )
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.count("== ") == count and "latency, ms: median" in out.stdout and "tolerance 150 ms" in out.stdout

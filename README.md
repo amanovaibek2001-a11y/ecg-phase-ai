@@ -71,6 +71,8 @@ python scripts\evaluate_rpeaks.py data\generated\quality_eval   # Se и PPV по
 python scripts\inspect_mitbih.py                    # скачать базу (недостающие файлы) и показать сводку
 python scripts\build_mitbih_protocol.py             # исключённые записи и разбиение train/val/test по записям
 python scripts\evaluate_rpeaks_mitbih.py            # детектор против аннотаций и против wfdb xqrs_detect (train и val)
+python scripts\diagnose_rpeaks_mitbih.py            # причины ошибок на худших train-записях + картинка
+python scripts\sweep_rpeak_localization.py          # сравнение способов определения положения R (только train)
 ```
 
 ## Статус реализации
