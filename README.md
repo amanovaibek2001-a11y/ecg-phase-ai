@@ -107,6 +107,8 @@ python scripts\evaluate_test_once.py     # ОДИН раз, когда ниче�
 
 Шаг 4.2 (выбор длины L): `scripts\evaluate_hilbert.py` сравнивает каузальный фильтр с FFT-эталоном по участкам P, QRS, ST, T и показывает задержку для каждой длины. Только train и val, test недоступен.
 
+Шаг 4.3: `ecg_phase_ai.phase.CausalPhase` из выхода фильтра Гильберта даёт амплитуду, свёрнутую и развёрнутую фазу, мгновенную частоту и маски (`valid`, `frequency_valid`; порог — `mask_min_amplitude` · опорная амплитуда R). Значения не заменяются, ненадёжные отсчёты помечены маской.
+
 ```powershell
 python scripts\evaluate_hilbert.py --synthetic data\generated\quality_eval --splits train
 ```

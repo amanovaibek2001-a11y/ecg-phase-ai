@@ -615,6 +615,7 @@ class PhaseConfig:
     hilbert_length: int = 201  # odd number of FIR taps; group delay = (length - 1) / 2 samples
     window: str = "hamming"  # "hamming" | "kaiser"
     kaiser_beta: float = 8.0  # used only with window "kaiser"
+    mask_min_amplitude: float = 0.1  # phase and frequency are "not defined" where the amplitude is below this share of the reference R height
 
     def __post_init__(self) -> None:
         _check_int("hilbert_length", self.hilbert_length, minimum=11)
@@ -624,6 +625,7 @@ class PhaseConfig:
             raise ConfigError(f"'hilbert_length' must be odd (type III FIR), got {self.hilbert_length}")
         _check_choice("window", self.window, ("hamming", "kaiser"))
         _check_range("kaiser_beta", self.kaiser_beta, minimum=0.0, maximum=20.0)
+        _check_range("mask_min_amplitude", self.mask_min_amplitude, strictly_above=0.0, maximum=1.0)
 
 
 @dataclass(frozen=True)

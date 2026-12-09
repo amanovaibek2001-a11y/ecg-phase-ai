@@ -6,3 +6,4 @@
 hilbert_length: 201    # odd; 51 / 101 / 201 give about 69 / 139 / 278 ms at 360 Hz
 window: hamming        # hamming | kaiser
 kaiser_beta: 8.0       # used only with window: kaiser
+mask_min_amplitude: 0.1   # step 4.3: phase and frequency are marked "not defined" where the amplitude is below this share of the reference R height (0.1 as in step 4.2)
