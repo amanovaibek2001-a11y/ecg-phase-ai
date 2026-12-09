@@ -606,6 +606,27 @@ class RPeakConfig:
 
 
 @dataclass(frozen=True)
+class PhaseConfig:
+    """configs/phase.yaml: causal Hilbert transformer (SRS 7, Phase 4, step 4.1).
+
+    `hilbert_length` is PROVISIONAL: the value is chosen in step 4.2 from measurements (delay against accuracy).
+    """
+
+    hilbert_length: int = 101  # odd number of FIR taps; group delay = (length - 1) / 2 samples
+    window: str = "hamming"  # "hamming" | "kaiser"
+    kaiser_beta: float = 8.0  # used only with window "kaiser"
+
+    def __post_init__(self) -> None:
+        _check_int("hilbert_length", self.hilbert_length, minimum=11)
+        if self.hilbert_length > 1001:
+            raise ConfigError(f"'hilbert_length' must be <= 1001, got {self.hilbert_length}")
+        if self.hilbert_length % 2 == 0:
+            raise ConfigError(f"'hilbert_length' must be odd (type III FIR), got {self.hilbert_length}")
+        _check_choice("window", self.window, ("hamming", "kaiser"))
+        _check_range("kaiser_beta", self.kaiser_beta, minimum=0.0, maximum=20.0)
+
+
+@dataclass(frozen=True)
 class AppConfig:
     """All configuration sections together."""
 
@@ -620,3 +641,4 @@ class AppConfig:
     dataset: DatasetConfig
     preprocessing: PreprocessingConfig
     rpeak: RPeakConfig
+    phase: PhaseConfig

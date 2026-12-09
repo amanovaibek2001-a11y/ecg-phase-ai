@@ -37,7 +37,7 @@
   (R-03, R-04, R-08 → «Снижается»; новые R-29, R-30), отчёт по Phase 2 в DEVELOPMENT_ROADMAP, ARCHITECTURE §12 и §15, README,
   `tests/unit/test_docs.py`.
 
-## Phase 3 — Signal Processing (выполнена, ожидает подтверждения)
+## Phase 3 — Signal Processing (утверждена)
 - Шаги 3.1 и 3.2 (поставка A): `ecg_phase_ai.preprocessing` (`CausalFilter`, `design_sos`, `frequency_response`, `offline_reference`,
   `FrozenNormalizer`, `RollingNormalizer`, `QualityAssessor`), секция конфигурации `preprocessing` (`configs/preprocessing.yaml`),
   `scripts/plot_preprocessing.py`, `scripts/evaluate_quality.py`, `tests/unit/test_preprocessing.py` (53 теста).
@@ -74,4 +74,7 @@
 - Шаг 3.6, D2: первый запуск `evaluate_test_once.py` остановился на чтении записи 105 (баг wfdb 6 в формате 212); ничего не посчитано, маркер не записан (test не использован). TD-33: `datasets.mitbih.decode_212` — запасное чтение сигнала из `.dat` только при этой ошибке; `scripts/check_dat_decoder.py` (сравнение с wfdb на всех читаемых записях); 4 теста.
 - Шаг 3.6, D2: причина сбоя на записи 105 — обрезанный при скачивании файл `105.dat` (729 088 байт вместо 1 950 000), а не только особенность wfdb. `check_dat_decoder.py`: декодер идентичен wfdb на 94 каналах, 105 отклонён по размеру. `inspect_mitbih.py` теперь сверяет размер `.dat` формата 212 с заголовком и докачивает обрезанный файл; 1 тест.
 - Шаг 3.6, D2, **единственная оценка на test** (8 записей, `evaluate_test_once.py`, запуск на машине пользователя, маркер записан): детектор, допуск 50 мс: Se 97,87 / PPV 98,16 % (эталон `xqrs_detect` 94,62 / 96,24 %); допуск 150 мс: 99,35 / 99,64 % (эталон 98,02 / 99,70 %); `V` 84,61 % при 50 мс и 97,93 % при 150 мс; `a` 58,59 % при 150 мс; запись 208 Se 91,44 %. Блочная проверка качества: нормальные блоки 0,5 %, патология 1,4 %. Проверка пропадания: 35 промежутков за 4,01 ч, 0,93 % времени. Результат записан в METHODOLOGY 5.4, R-04, R-12, R-31, R-33 и новый R-35; параметры после просмотра не менялись.
+
+## Phase 4 — Phase Analysis (в работе)
+- Шаг 4.1: `ecg_phase_ai.phase` — `CausalHilbert` (каузальный FIR Гильберта типа III с потоковым состоянием, I и Q с общей задержкой D = (L−1)/2), `design_hilbert`, `analytic_reference` (FFT-эталон, только для сравнения), `HilbertOutput`; секция конфигурации `phase` (`configs/phase.yaml`, длина 101 временная, окно Хэмминга или Кайзера); TD-34; METHODOLOGY 6.2; `tests/unit/test_phase_hilbert.py` (29 тестов). Измерения только на синусоидах; на ЭКГ и выбор длины — шаг 4.2.
 

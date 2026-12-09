@@ -1,0 +1,8 @@
+# Causal Hilbert transformer (SRS 7, Phase 4, step 4.1).
+# The quadrature component is made by a type III FIR filter; its group delay is (hilbert_length - 1) / 2 samples
+# and the in-phase component is delayed by the same amount.
+# hilbert_length is PROVISIONAL: step 4.2 chooses it by measuring delay against accuracy (train / val only).
+
+hilbert_length: 101    # odd; 51 / 101 / 201 give about 69 / 139 / 278 ms at 360 Hz
+window: hamming        # hamming | kaiser
+kaiser_beta: 8.0       # used only with window: kaiser

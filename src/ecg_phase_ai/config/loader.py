@@ -15,6 +15,7 @@ from .schema import (
     ConfigError,
     DatasetConfig,
     GeneratorConfig,
+    PhaseConfig,
     PreprocessingConfig,
     RPeakConfig,
     SignalConfig,
@@ -37,6 +38,7 @@ SECTIONS: dict[str, tuple[str, type]] = {
     "dataset": ("dataset.yaml", DatasetConfig),
     "preprocessing": ("preprocessing.yaml", PreprocessingConfig),
     "rpeak": ("rpeak.yaml", RPeakConfig),
+    "phase": ("phase.yaml", PhaseConfig),
 }
 
 
