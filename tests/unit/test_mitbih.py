@@ -538,3 +538,63 @@ def test_inspect_mitbih_detects_a_cut_off_dat_file(dir212, tmp_path):
     dat = tmp_path / "300.dat"
     dat.write_bytes(dat.read_bytes()[: dat.stat().st_size // 3])  # a download that stopped half-way
     assert not im.dat_is_complete(tmp_path, "300")
+
+
+def test_evaluate_hilbert_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    d, _ = mitdir
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evaluate_hilbert.py"), "--dir", str(d), "--protocol", str(_one_record_protocol(d, tmp_path)),
+         "--synthetic", str(synthetic_dir), "--splits", "train", "--lengths", "51", "201", "--workers", "1", "--max-amp", "0.5", "--max-phase", "1.0"],
+        capture_output=True, text=True, timeout=300,
+    )
+    assert out.returncode == 0, out.stderr
+    assert "== synthetic train" in out.stdout and "== MIT-BIH train (1 records" in out.stdout
+    for name in ("P", "QRS", "ST", "T", "all"):
+        assert f"{name:>8} " in out.stdout
+    assert "lengths that meet them:" in out.stdout and "delay ms" in out.stdout
+
+
+def test_evaluate_hilbert_longer_filter_is_more_accurate_in_the_qrs(synthetic_dir):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import evaluate_hilbert as eh
+    finally:
+        sys.path.pop(0)
+    from ecg_phase_ai.datasets import load_record, load_splits
+
+    cfg = load_config()
+    results = []
+    for rid in load_splits(synthetic_dir)["train"]:
+        rec = load_record(synthetic_dir, rid)
+        if rec.kind in eh.SYNTHETIC_KINDS:
+            results.append(eh.measure(rec.signal, rec.fs, rec.r_samples, [51, 201], "hamming", 0.1, cfg))
+    table = eh.collect(results)
+    assert eh.q95(table[(201, "QRS")][0]) < eh.q95(table[(51, "QRS")][0])  # amplitude error shrinks with the length
+    assert table[(51, "all")][3] > 0 and all(len(table[(51, name)][2]) > 0 for name in eh.NAMES)
+
+
+def test_evaluate_hilbert_script_has_no_test_split():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_hilbert.py"), "--splits", "test"],
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0 and "invalid choice" in out.stderr
+
+
+def test_evaluate_hilbert_verdict_judges_phase_in_qrs_only(capsys):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import evaluate_hilbert as eh
+    finally:
+        sys.path.pop(0)
+
+    def table(phase_p, phase_qrs, amp_t):
+        small, n = np.full(100, 0.01), 100
+        row = lambda amp, phase: (amp, small, phase, n)  # noqa: E731
+        return {(101, "P"): row(small, np.full(100, phase_p)), (101, "QRS"): row(small, np.full(100, phase_qrs)),
+                (101, "ST"): row(small, small), (101, "T"): row(np.full(100, amp_t), small), (101, "all"): row(small, small)}
+
+    eh.show("t", table(phase_p=1.0, phase_qrs=0.05, amp_t=0.05), [101], 360.0, 0.10, 0.20)
+    assert "lengths that meet them: [101]" in capsys.readouterr().out  # a large phase error in P does not matter
+    eh.show("t", table(phase_p=0.01, phase_qrs=0.5, amp_t=0.05), [101], 360.0, 0.10, 0.20)
+    assert "lengths that meet them: none" in capsys.readouterr().out  # but one in the QRS does
+    eh.show("t", table(phase_p=0.01, phase_qrs=0.05, amp_t=0.5), [101], 360.0, 0.10, 0.20)
+    assert "lengths that meet them: none" in capsys.readouterr().out  # and an amplitude error in the T wave

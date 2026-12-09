@@ -103,7 +103,13 @@ python scripts\evaluate_test_once.py     # ОДИН раз, когда ниче�
 
 ## Фазовое представление (Phase 4, шаг 4.1)
 
-Код: `ecg_phase_ai.phase.CausalHilbert` (каузальный FIR Гильберта, выход с задержкой D = (L−1)/2 отсчётов) и `analytic_reference` (FFT-эталон, не каузален). Параметры: `configs\phase.yaml` (длина 101 — временно, выбирается в шаге 4.2). Отдельного скрипта пока нет; проверка — `python -m pytest -q tests\unit\test_phase_hilbert.py`.
+Код: `ecg_phase_ai.phase.CausalHilbert` (каузальный FIR Гильберта, выход с задержкой D = (L−1)/2 отсчётов) и `analytic_reference` (FFT-эталон, не каузален). Параметры: `configs\phase.yaml` (длина 201 выбрана в шаге 4.2). Проверка — `python -m pytest -q tests\unit\test_phase_hilbert.py`.
+
+Шаг 4.2 (выбор длины L): `scripts\evaluate_hilbert.py` сравнивает каузальный фильтр с FFT-эталоном по участкам P, QRS, ST, T и показывает задержку для каждой длины. Только train и val, test недоступен.
+
+```powershell
+python scripts\evaluate_hilbert.py --synthetic data\generated\quality_eval --splits train
+```
 
 ## Статус реализации
 

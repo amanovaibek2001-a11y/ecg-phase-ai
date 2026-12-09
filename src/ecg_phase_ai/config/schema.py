@@ -609,10 +609,10 @@ class RPeakConfig:
 class PhaseConfig:
     """configs/phase.yaml: causal Hilbert transformer (SRS 7, Phase 4, step 4.1).
 
-    `hilbert_length` is PROVISIONAL: the value is chosen in step 4.2 from measurements (delay against accuracy).
+    `hilbert_length` = 201 was chosen in step 4.2 (TD-35) by a criterion fixed on train and confirmed on val.
     """
 
-    hilbert_length: int = 101  # odd number of FIR taps; group delay = (length - 1) / 2 samples
+    hilbert_length: int = 201  # odd number of FIR taps; group delay = (length - 1) / 2 samples
     window: str = "hamming"  # "hamming" | "kaiser"
     kaiser_beta: float = 8.0  # used only with window "kaiser"
 
