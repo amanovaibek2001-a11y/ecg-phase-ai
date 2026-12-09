@@ -418,3 +418,123 @@ def test_diagnose_quality_mitbih_script_has_no_test_split():
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / "diagnose_quality_mitbih.py"), "--splits", "test"],
                          capture_output=True, text=True, timeout=60)
     assert out.returncode != 0 and "invalid choice" in out.stderr
+
+
+def _test_split_protocol(d, tmp_path):
+    protocol = json.loads(_one_record_protocol(d, tmp_path).read_text(encoding="utf-8"))
+    protocol["splits"] = {"train": [], "val": [], "test": ["100"]}
+    path = tmp_path / "p_test.json"
+    path.write_text(json.dumps(protocol), encoding="utf-8")
+    return path
+
+
+def test_evaluate_test_once_runs_once_and_refuses_a_second_time(mitdir, tmp_path):
+    d, _ = mitdir
+    protocol = _test_split_protocol(d, tmp_path)
+    report, marker = tmp_path / "r" / "report.txt", tmp_path / "m" / "done.json"
+
+    def run(*extra):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "evaluate_test_once.py"), "--dir", str(d), "--protocol", str(protocol),
+             "--config-dir", str(ROOT / "configs"), "--report", str(report), "--marker", str(marker), "--workers", "1", *extra],
+            capture_output=True, text=True, timeout=600,
+        )
+
+    first = run()
+    assert first.returncode == 0, first.stderr
+    assert "TEST evaluation, 1 records: 100" in first.stdout and "closed gaps" in first.stdout and "normal     blocks flagged" in first.stdout
+    assert report.read_text(encoding="utf-8").startswith("TEST evaluation")
+    info = json.loads(marker.read_text(encoding="utf-8"))
+    assert info["records"] == ["100"] and info["reruns"] == [] and len(info["protocol"]) == 64
+    assert "preprocessing.yaml" in info["configs"]
+
+    report.write_text("kept", encoding="utf-8")
+    second = run()
+    assert second.returncode == 2 and "refused" in second.stderr
+    assert report.read_text(encoding="utf-8") == "kept"  # a refused run changes nothing
+
+    forced = run("--force")
+    assert forced.returncode == 0, forced.stderr
+    assert len(json.loads(marker.read_text(encoding="utf-8"))["reruns"]) == 1
+
+
+def test_evaluate_test_once_failed_start_does_not_use_up_the_test_split(mitdir, tmp_path):
+    d, _ = mitdir
+    marker = tmp_path / "done.json"
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evaluate_test_once.py"), "--dir", str(d), "--protocol", str(tmp_path / "missing.json"),
+         "--report", str(tmp_path / "r.txt"), "--marker", str(marker)],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert out.returncode == 1 and not marker.exists()
+
+
+@pytest.fixture(scope="module")
+def dir212(tmp_path_factory):
+    """A small record in the real MIT-BIH layout: format 212, two channels, 200 adu/mV, baseline 1024."""
+    d = tmp_path_factory.mktemp("f212")
+    cfg = load_config()
+    sim = generate_normal_ecg(cfg, 20.0, heart_rate_bpm=70.0, seed=3)
+    sig = np.column_stack([sim.signal * 0.5, sim.signal * 0.3 - 0.1])
+    wfdb.wrsamp("300", fs=360, units=["mV", "mV"], sig_name=["MLII", "V1"], p_signal=sig, fmt=["212", "212"],
+                adc_gain=[200.0, 200.0], baseline=[1024, 1024], write_dir=str(d))
+    wfdb.wrann("300", "atr", sim.r_samples, np.array(["N"] * len(sim.r_samples)), write_dir=str(d))
+    return d
+
+
+def test_decode_212_equals_wfdb(dir212):
+    from ecg_phase_ai.datasets.mitbih import decode_212
+
+    for ch in ("MLII", "V1"):
+        ref = wfdb.rdrecord(str(dir212 / "300"), channel_names=[ch]).p_signal[:, 0]
+        assert np.array_equal(decode_212(str(dir212 / "300"), ch), ref)
+
+
+def test_load_record_falls_back_to_decoder_on_the_wfdb_bug(dir212, monkeypatch):
+    normal = load_mitbih_record(dir212, "300")
+
+    def broken(*args, **kwargs):
+        raise ValueError("operands could not be broadcast together with shapes (243030,) (243029,)")
+
+    monkeypatch.setattr(wfdb, "rdrecord", broken)
+    fallback = load_mitbih_record(dir212, "300")
+    assert np.array_equal(fallback.signal, normal.signal) and fallback.n_samples == normal.n_samples
+    assert np.array_equal(fallback.beat_samples, normal.beat_samples)
+
+    def other(*args, **kwargs):
+        raise ValueError("something else")
+
+    monkeypatch.setattr(wfdb, "rdrecord", other)
+    with pytest.raises(DatasetError, match="could not be read"):
+        load_mitbih_record(dir212, "300")
+
+
+def test_decode_212_refuses_other_layouts(mitdir):
+    from ecg_phase_ai.datasets.mitbih import decode_212
+
+    d, _ = mitdir  # format 16
+    with pytest.raises(DatasetError, match="expected two signals of format 212"):
+        decode_212(str(d / "100"), "MLII")
+
+
+def test_check_dat_decoder_script(dir212):
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_dat_decoder.py"), "--dir", str(dir212)],
+                         capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr + out.stdout
+    assert "channels identical to wfdb: 2; worst |difference|: 0.0" in out.stdout
+
+
+def test_inspect_mitbih_detects_a_cut_off_dat_file(dir212, tmp_path):
+    import shutil
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import inspect_mitbih as im
+    finally:
+        sys.path.pop(0)
+    for ext in ("hea", "dat", "atr"):
+        shutil.copy(dir212 / f"300.{ext}", tmp_path / f"300.{ext}")
+    assert im.dat_is_complete(tmp_path, "300")
+    dat = tmp_path / "300.dat"
+    dat.write_bytes(dat.read_bytes()[: dat.stat().st_size // 3])  # a download that stopped half-way
+    assert not im.dat_is_complete(tmp_path, "300")

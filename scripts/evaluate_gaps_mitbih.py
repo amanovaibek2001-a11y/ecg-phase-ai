@@ -46,6 +46,17 @@ def record_job(job):
     return rid, rows, len(out.raw) / fs, open_samples / fs
 
 
+def report(split, results):
+    total_s = sum(r[2] for r in results)
+    gaps = [(rid, *row) for rid, rows, _, _ in results for row in rows]
+    justified = [g for g in gaps if g[4] == 0]
+    print(f"== {split} ({len(results)} records, {total_s / 3600:.2f} h): {len(gaps)} closed gaps, "
+          f"{len(justified)} justified (no annotated beat inside), {len(gaps) - len(justified)} unjustified (detector lost beats)")
+    print(f"   time under an open or closed gap flag: {100 * sum(g[3] for g in gaps) / total_s:.2f} % of the record time")
+    for rid, start, end, dur, inside in sorted(gaps, key=lambda g: -g[3])[:12]:
+        print(f"   record {rid}: {start:8.1f} - {end:8.1f} s, {dur:5.1f} s, annotated beats inside: {inside}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dir", default="data/raw/mitdb")
@@ -62,14 +73,7 @@ def main() -> int:
             for split in args.splits:
                 ids = args.records or protocol["splits"][split]
                 results = list(pool.map(record_job, [(Path(args.dir), rid, protocol["channel"], config) for rid in ids]))
-                total_s = sum(r[2] for r in results)
-                gaps = [(rid, *row) for rid, rows, _, _ in results for row in rows]
-                justified = [g for g in gaps if g[4] == 0]
-                print(f"== {split} ({len(results)} records, {total_s / 3600:.2f} h): {len(gaps)} closed gaps, "
-                      f"{len(justified)} justified (no annotated beat inside), {len(gaps) - len(justified)} unjustified (detector lost beats)")
-                print(f"   time under an open or closed gap flag: {100 * sum(g[3] for g in gaps) / total_s:.2f} % of the record time")
-                for rid, start, end, dur, inside in sorted(gaps, key=lambda g: -g[3])[:12]:
-                    print(f"   record {rid}: {start:8.1f} - {end:8.1f} s, {dur:5.1f} s, annotated beats inside: {inside}")
+                report(split, results)
     except (ConfigError, DatasetError, PreprocessingError, OSError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

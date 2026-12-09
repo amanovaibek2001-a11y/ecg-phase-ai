@@ -70,6 +70,37 @@ def _read_annotations(path: str):
     return wfdb.rdann(path, "atr")  # wfdb 4 and 5
 
 
+def decode_212(path: str, channel: str) -> np.ndarray:
+    """Read one channel of a format-212 record straight from its .dat file (fallback for a wfdb 6 reading bug).
+
+    wfdb 6 fails on some MIT-BIH records (105) in the format-212 block conversion ("operands could not be
+    broadcast together"). Format 212 is simple: 3 bytes carry 2 samples of 12 bits, two's complement, the samples of
+    the signals alternate. Physical value = (adc - baseline) / gain, both from the header. Only the plain layout of the
+    database is accepted (one file, one sample per frame, no byte offset); anything else is an error, not a guess.
+    """
+    import wfdb
+
+    header = wfdb.rdheader(path)
+    n_sig = len(header.sig_name)
+    if len(set(header.file_name)) != 1 or set(header.fmt) != {"212"} or n_sig != 2:
+        raise DatasetError(f"cannot decode {path} by hand: expected two signals of format 212 in one file")
+    if any(int(s) != 1 for s in (header.samps_per_frame or [1] * n_sig)) or any(int(o or 0) != 0 for o in (header.byte_offset or [0] * n_sig)):
+        raise DatasetError(f"cannot decode {path} by hand: samples per frame or byte offset not standard")
+    k = list(header.sig_name).index(channel)
+    raw = np.fromfile(Path(path).parent / header.file_name[0], dtype=np.uint8)
+    frames = int(header.sig_len)
+    need = frames * 3  # 2 signals x 12 bits = 3 bytes per frame
+    if len(raw) < need:
+        raise DatasetError(f"cannot decode {path} by hand: file has {len(raw)} bytes, {need} needed")
+    b = raw[:need].reshape(-1, 3).astype(np.int32)
+    first = b[:, 0] + 256 * (b[:, 1] & 0x0F)
+    second = b[:, 2] + 256 * ((b[:, 1] & 0xF0) >> 4)
+    adc = (first, second)[k]
+    adc = np.where(adc > 2047, adc - 4096, adc)
+    baseline = header.baseline[k] if header.baseline and header.baseline[k] is not None else header.adc_zero[k]
+    return (adc - baseline) / float(header.adc_gain[k])
+
+
 def split_annotations(samples, symbols) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """(beat samples, beat symbols, noise samples, noise symbols); other annotations are dropped."""
     samples = np.asarray(samples, dtype=np.int64)
@@ -92,13 +123,17 @@ def load_mitbih_record(directory: str | Path, record_id: str, channel: str = CHA
             raise DatasetError(f"record {record_id} has no channel {channel} (channels: {header.sig_name})")
         with warnings.catch_warnings():  # wfdb 6 deprecates the name rdrecord but still supports it
             warnings.simplefilter("ignore", DeprecationWarning)
-            record = wfdb.rdrecord(path, channel_names=[channel])
+            try:
+                signal = np.asarray(wfdb.rdrecord(path, channel_names=[channel]).p_signal[:, 0], dtype=np.float64)
+            except ValueError as exc:
+                if "broadcast" not in str(exc):
+                    raise
+                signal = decode_212(path, channel)  # wfdb 6 bug in the format-212 reader, see decode_212
         ann = _read_annotations(path)
     except DatasetError:
         raise
     except Exception as exc:  # damaged file
         raise DatasetError(f"record {record_id} could not be read: {exc}") from exc
-    signal = np.asarray(record.p_signal[:, 0], dtype=np.float64)
     if not np.all(np.isfinite(signal)):
         raise DatasetError(f"record {record_id} contains non-finite samples")
     bs, bsym, ns, nsym = split_annotations(ann.sample, ann.symbol)

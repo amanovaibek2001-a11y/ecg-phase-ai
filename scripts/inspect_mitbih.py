@@ -30,9 +30,26 @@ EXTENSIONS = ("hea", "dat", "atr")
 RETRIES = 5
 
 
+def dat_is_complete(directory: Path, record: str) -> bool:
+    """The .dat file has the size the header promises (format 212: 12 bits per sample); a cut-off download is not complete.
+
+    A header that cannot be read, or another format, is not judged here (True).
+    """
+    try:
+        first = (directory / f"{record}.hea").read_text(encoding="utf-8").splitlines()[0].split()
+        n_sig, n_samples = int(first[1]), int(first[3])
+        fmts = {line.split()[1] for line in (directory / f"{record}.hea").read_text(encoding="utf-8").splitlines()[1:1 + n_sig]}
+    except (OSError, IndexError, ValueError):
+        return True
+    if fmts != {"212"}:
+        return True
+    return (directory / f"{record}.dat").stat().st_size >= -(-n_sig * n_samples * 3 // 2)
+
+
 def record_names(directory: Path) -> list[str]:
-    """Records that have all three files."""
-    return [r for r in RECORDS if all((directory / f"{r}.{e}").is_file() and (directory / f"{r}.{e}").stat().st_size > 0 for e in EXTENSIONS)]
+    """Records that have all three files, the .dat one complete."""
+    return [r for r in RECORDS if all((directory / f"{r}.{e}").is_file() and (directory / f"{r}.{e}").stat().st_size > 0 for e in EXTENSIONS)
+            and dat_is_complete(directory, r)]
 
 
 def download_missing(directory: Path) -> int:
@@ -43,12 +60,14 @@ def download_missing(directory: Path) -> int:
         for e in EXTENSIONS:
             name = f"{r}.{e}"
             target = directory / name
-            if target.is_file() and target.stat().st_size > 0:
+            if target.is_file() and target.stat().st_size > 0 and (e != "dat" or dat_is_complete(directory, r)):
                 continue
+            if e == "dat" and target.is_file():
+                print(f"  {name} is cut off ({target.stat().st_size} bytes), downloading again")
             for attempt in range(1, RETRIES + 1):
                 try:
                     wfdb.dl_files(DB, str(directory), [name], overwrite=True)
-                    if target.is_file() and target.stat().st_size > 0:
+                    if target.is_file() and target.stat().st_size > 0 and (e != "dat" or dat_is_complete(directory, r)):
                         print(f"  downloaded {name}")
                         break
                 except Exception as exc:
