@@ -598,3 +598,24 @@ def test_evaluate_hilbert_verdict_judges_phase_in_qrs_only(capsys):
     assert "lengths that meet them: none" in capsys.readouterr().out  # but one in the QRS does
     eh.show("t", table(phase_p=0.01, phase_qrs=0.05, amp_t=0.5), [101], 360.0, 0.10, 0.20)
     assert "lengths that meet them: none" in capsys.readouterr().out  # and an amplitude error in the T wave
+
+
+def test_evaluate_phase_variants_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    d, _ = mitdir
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evaluate_phase_variants.py"), "--dir", str(d), "--protocol", str(_one_record_protocol(d, tmp_path)),
+         "--synthetic", str(synthetic_dir), "--splits", "train", "--bands", "5-15", "3-20", "--workers", "1"],
+        capture_output=True, text=True, timeout=300,
+    )
+    assert out.returncode == 0, out.stderr
+    assert "== synthetic train" in out.stdout and "== MIT-BIH train (1 records" in out.stdout
+    for text in ("V1", "V2 5-15", "V2 3-20", "defined", "stable p50", "V3 (cycle phase;"):
+        assert text in out.stdout, text
+
+
+def test_evaluate_phase_variants_has_no_test_split_and_bad_band_is_an_error():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_phase_variants.py"), "--splits", "test"], capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0 and "invalid choice" in out.stderr
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_phase_variants.py"), "--no-mitbih", "--bands", "20-5"],
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode == 1 and "error:" in out.stderr

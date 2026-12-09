@@ -616,6 +616,9 @@ class PhaseConfig:
     window: str = "hamming"  # "hamming" | "kaiser"
     kaiser_beta: float = 8.0  # used only with window "kaiser"
     mask_min_amplitude: float = 0.1  # phase and frequency are "not defined" where the amplitude is below this share of the reference R height
+    narrow_low_hz: float = 5.0  # step 4.4, variant V2: band-pass in front of the Hilbert transformer (QRS band, as in the R-peak detector)
+    narrow_high_hz: float = 15.0
+    narrow_order: int = 2  # Butterworth order of the band-pass (the band-pass has twice as many poles)
 
     def __post_init__(self) -> None:
         _check_int("hilbert_length", self.hilbert_length, minimum=11)
@@ -626,6 +629,13 @@ class PhaseConfig:
         _check_choice("window", self.window, ("hamming", "kaiser"))
         _check_range("kaiser_beta", self.kaiser_beta, minimum=0.0, maximum=20.0)
         _check_range("mask_min_amplitude", self.mask_min_amplitude, strictly_above=0.0, maximum=1.0)
+        _check_range("narrow_low_hz", self.narrow_low_hz, strictly_above=0.0, maximum=1000.0)
+        _check_range("narrow_high_hz", self.narrow_high_hz, strictly_above=0.0, maximum=1000.0)
+        if not self.narrow_low_hz < self.narrow_high_hz:
+            raise ConfigError(f"'narrow_low_hz' must be below 'narrow_high_hz', got {self.narrow_low_hz} and {self.narrow_high_hz}")
+        _check_int("narrow_order", self.narrow_order, minimum=1)
+        if self.narrow_order > 6:
+            raise ConfigError(f"'narrow_order' must be <= 6, got {self.narrow_order}")
 
 
 @dataclass(frozen=True)

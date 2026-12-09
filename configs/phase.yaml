@@ -7,3 +7,9 @@ hilbert_length: 201    # odd; 51 / 101 / 201 give about 69 / 139 / 278 ms at 360
 window: hamming        # hamming | kaiser
 kaiser_beta: 8.0       # used only with window: kaiser
 mask_min_amplitude: 0.1   # step 4.3: phase and frequency are marked "not defined" where the amplitude is below this share of the reference R height (0.1 as in step 4.2)
+
+# Step 4.4: variants of the phase representation (V1 wide band, V2 narrow band, V3 phase of the cardiac cycle).
+# V2 = band-pass (below) in front of the same Hilbert transformer. The band is chosen on TRAIN only and checked on val.
+narrow_low_hz: 5.0
+narrow_high_hz: 15.0
+narrow_order: 2        # Butterworth order of the band-pass
