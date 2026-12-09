@@ -16,15 +16,19 @@ rolling_window_s: 10.0
 rolling_hop_s: 1.0
 
 # Signal quality (SRS 6.4): checked per block of the raw (unfiltered) signal. A block is flagged
-# "flat", "clipped", "noisy" or "gaps". All amplitudes are relative to the reference amplitude
-# (the scale of the frozen normalizer). The thresholds were chosen on TRAIN records of the synthetic dataset
-# (no flags on clean train blocks) and checked on VAL records; see docs/METHODOLOGY.md 4.1.
-# They are NOT validated on real recordings yet (MIT-BIH check: Phase 3, step 3.5).
+# "flat", "clipped", "noisy" or "gaps".
+#   flat     ALL half-second sub-windows have std below quality_flat_std_rel * `scale` (robust scale of the first normal
+#            seconds, frozen normalizer): a lost signal. One quiet sub-window next to a QRS is a normal slow rhythm.
+#   noisy    rms above lowpass_hz relative to the median R-peak height of the same reference segment
+#            (on real records the robust scale does not follow the QRS height; the R height does, step 3.6, METHODOLOGY 5.4)
+#   clipped  a run of consecutive samples exactly equal to the block maximum or minimum (a signal on a rail);
+#            a flat baseline or ST segment is not a rail
+# quality_hf_qrs_max and quality_clip_run_s were chosen on TRAIN records of MIT-BIH and checked on VAL
+# (METHODOLOGY 5.4); quality_flat_std_rel is still the synthetic value; quality_flat_fraction_min 1.0 was chosen on MIT-BIH train and checked on val.
 quality_block_s: 1.0
 quality_sub_window_s: 0.5
 quality_flat_std_rel: 0.16
-quality_flat_fraction_min: 0.5
-quality_plateau_tol: 0.02
-quality_plateau_max: 0.06
-quality_hf_ratio_max: 0.16
+quality_flat_fraction_min: 1.0   # all sub-windows flat; 0.5 flagged 2.0 % of real normal blocks (a quiet half-second beside a QRS)
+quality_clip_run_s: 0.015
+quality_hf_qrs_max: 0.05
 quality_gap_fraction_max: 0.0

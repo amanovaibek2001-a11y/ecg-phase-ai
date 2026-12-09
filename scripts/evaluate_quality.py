@@ -4,7 +4,7 @@
     python scripts\\evaluate_quality.py data\\generated\\quality_eval            # train and val
     python scripts\\evaluate_quality.py data\\generated\\quality_eval --splits val
 
-For every record: filter, fix the reference amplitude on the first 15 s (the records start with normal
+For every record: filter, fix the reference amplitudes (robust scale and R height) on the first 15 s (the records start with normal
 rhythm), run the quality check, then compare each 1-s block with the true labels.
 
     artifact block   at least half of the block lies inside an artifact episode
@@ -22,7 +22,8 @@ import numpy as np
 
 from ecg_phase_ai.config import ConfigError, load_config
 from ecg_phase_ai.datasets import load_record, load_splits
-from ecg_phase_ai.preprocessing import CausalFilter, FrozenNormalizer, PreprocessingError, QualityAssessor
+from ecg_phase_ai.pipeline import compute_reference
+from ecg_phase_ai.preprocessing import CausalFilter, PreprocessingError, QualityAssessor
 
 NAMES = {101: "baseline_wander", 102: "powerline", 103: "muscle_noise", 104: "dropout", 105: "saturation"}
 SEVERITY = {1: "mild", 2: "moderate", 3: "severe"}
@@ -36,8 +37,8 @@ def evaluate(dataset_dir, split, config):
     for record_id in load_splits(dataset_dir)[split]:
         record = load_record(dataset_dir, record_id)
         out = CausalFilter(config.preprocessing, fs).process(np.asarray(record.signal, dtype=float))
-        scale = FrozenNormalizer.from_reference(out.signal[: int(15 * fs)]).scale
-        for block in QualityAssessor(config.preprocessing, fs, scale).process(out.raw, out.bad):
+        ref = compute_reference(config, fs, np.asarray(record.signal, dtype=float)[: int(15 * fs)])
+        for block in QualityAssessor(config.preprocessing, fs, ref.scale, qrs_height=ref.qrs_height).process(out.raw, out.bad):
             sl = slice(block.start_sample, block.end_sample)
             kind, kind_type, level = record.labels.kind[sl], record.labels.anomaly_type[sl], record.labels.severity[sl]
             flagged = not block.ok

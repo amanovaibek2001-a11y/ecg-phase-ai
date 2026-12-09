@@ -21,9 +21,9 @@ import numpy as np  # noqa: E402
 
 from ecg_phase_ai.config import LEVELS, ConfigError, load_config  # noqa: E402
 from ecg_phase_ai.generator import GeneratorError, generate_artifact_ecg, generate_normal_ecg  # noqa: E402
+from ecg_phase_ai.pipeline import compute_reference  # noqa: E402
 from ecg_phase_ai.preprocessing import (  # noqa: E402
     CausalFilter,
-    FrozenNormalizer,
     PreprocessingError,
     QualityAssessor,
     frequency_response,
@@ -54,8 +54,8 @@ def main() -> int:
         # panel 3: artifacts + quality
         record = generate_artifact_ecg(config, args.duration, severity=args.severity, n_events=4, seed=args.seed)
         out = CausalFilter(pre, fs).process(record.signal)
-        scale = FrozenNormalizer.from_reference(out.signal[: int(15 * fs)]).scale
-        blocks = QualityAssessor(pre, fs, scale).process(out.raw, out.bad)
+        ref = compute_reference(config, fs, record.signal[: int(15 * fs)])
+        blocks = QualityAssessor(pre, fs, ref.scale, qrs_height=ref.qrs_height).process(out.raw, out.bad)
         freqs = np.geomspace(0.05, fs / 2 * 0.95, 400)
         gain, delay = frequency_response(pre, fs, freqs)
     except (ConfigError, GeneratorError, PreprocessingError) as exc:

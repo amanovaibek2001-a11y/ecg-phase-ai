@@ -5,8 +5,8 @@
 One object serves training, evaluation and the live stream, so the three cannot drift apart (TD-05). The phase
 transformation and the features are added here in Phase 4; nothing for them exists yet.
 
-The reference amplitude `scale` (robust scale of a normal reference segment, see `FrozenNormalizer.from_reference`)
-is given by the caller: in training it comes from the first normal seconds of a record, in the live system from the
+The reference amplitudes `scale` (robust scale of a normal reference segment, see `FrozenNormalizer.from_reference`) and
+`qrs_height` (median R height of the same segment) come from `compute_reference` and are given by the caller: in training it comes from the first normal seconds of a record, in the live system from the
 calibration profile (Phase 7). The pipeline does not look at the future: what it returns for the first n samples
 does not depend on later samples, and the result does not depend on how the input is cut into chunks (tests).
 """
@@ -37,14 +37,15 @@ class PipelineOutput:
 class Pipeline:
     """Streaming pipeline: `process(chunk)` -> `PipelineOutput`."""
 
-    def __init__(self, config: AppConfig, fs: float | None = None, *, scale: float) -> None:
+    def __init__(self, config: AppConfig, fs: float | None = None, *, scale: float, qrs_height: float) -> None:
         self.config = config
         self.fs = float(config.signal.sampling_rate_hz if fs is None else fs)
         if not (np.isfinite(self.fs) and self.fs > 0):
             raise PreprocessingError(f"sampling rate must be positive, got {self.fs!r}")
         self.scale = float(scale)
+        self.qrs_height = float(qrs_height)
         self._filter = CausalFilter(config.preprocessing, self.fs)
-        self._quality = QualityAssessor(config.preprocessing, self.fs, self.scale)  # checks the scale
+        self._quality = QualityAssessor(config.preprocessing, self.fs, self.scale, qrs_height=self.qrs_height)  # checks both
         self._detector = RPeakDetector(config.rpeak, self.fs)
         self._cycles = CycleBuilder()
         self._total = 0

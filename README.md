@@ -79,6 +79,20 @@ python scripts\sweep_rpeak_localization.py          # сравнение спо�
 
 Код: `ecg_phase_ai.cycle_analysis.CycleBuilder` (циклы и RR по R-пикам) и `ecg_phase_ai.pipeline.Pipeline` (фильтры → качество → R-пики → циклы по кускам сигнала). Отдельного скрипта нет; проверка — тесты `tests\unit\test_cycles.py` и `tests\unit\test_pipeline.py`.
 
+## Статистики R-пиков для проверок качества (Phase 3, шаг 3.6, поставка D2)
+
+```powershell
+python scripts\measure_rpeak_quality.py --synthetic data\generated\quality_eval   # только измерения, порогов нет; train и val
+```
+
+Скрипт печатает распределения статистик R-пиков (`cycle_analysis.beat_stats`) для чистых, патологических и артефактных окон синтетики и MIT-BIH. Порог проверок выбирается после просмотра этих таблиц (METHODOLOGY 5.4). Test в скрипте недоступен.
+
+```powershell
+python scripts\measure_rpeak_quality.py --grid --synthetic data\generated\quality_eval   # + доли окон за кандидатными порогами
+python scripts\evaluate_quality_mitbih.py                                                 # проверка блоков качества (шаг 3.2) на MIT-BIH, только измерение
+python scripts\diagnose_quality_mitbih.py --synthetic data\generated\quality_eval        # почему блоки реальных записей получают флаги (по записям, train)
+```
+
 ## Статус реализации
 
 | Фаза | Статус |

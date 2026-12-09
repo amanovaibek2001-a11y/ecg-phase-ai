@@ -8,7 +8,7 @@ import pytest
 from ecg_phase_ai.config import load_config
 from ecg_phase_ai.cycle_analysis import CycleBuilder, RPeakDetector
 from ecg_phase_ai.generator import generate_normal_ecg
-from ecg_phase_ai.pipeline import Pipeline
+from ecg_phase_ai.pipeline import Pipeline, compute_reference
 from ecg_phase_ai.preprocessing import CausalFilter, FrozenNormalizer, PreprocessingError, QualityAssessor
 
 FS = 360.0
@@ -27,12 +27,13 @@ def ecg(cfg):
 
 @pytest.fixture(scope="module")
 def scale(cfg, ecg):
-    return FrozenNormalizer.from_reference(CausalFilter(cfg.preprocessing, FS).process(ecg[0][: int(15 * FS)]).signal).scale
+    """Reference amplitudes of the first 15 s (named `scale` for the many tests that pass it on)."""
+    return compute_reference(cfg, FS, ecg[0][: int(15 * FS)])
 
 
 def run(cfg, scale, x, sizes=(360,)):
     """Whole stream through the pipeline cut into chunks of the given sizes: (signal, bad, blocks, beats, cycles)."""
-    pipe = Pipeline(cfg, scale=scale)
+    pipe = Pipeline(cfg, scale=scale.scale, qrs_height=scale.qrs_height)
     signal, bad, blocks, beats, cycles, pos, i = [], [], [], [], [], 0, 0
     while pos < len(x):
         n = sizes[i % len(sizes)]
@@ -93,7 +94,7 @@ def test_pipeline_equals_the_separate_modules(cfg, ecg, scale):
     x = ecg[0]
     filt = CausalFilter(cfg.preprocessing, FS).process(x)
     beats = RPeakDetector(cfg.rpeak, FS).process(filt.raw)
-    blocks = QualityAssessor(cfg.preprocessing, FS, scale).process(filt.raw, filt.bad)
+    blocks = QualityAssessor(cfg.preprocessing, FS, scale.scale, qrs_height=scale.qrs_height).process(filt.raw, filt.bad)
     cycles = CycleBuilder().process(beats)
     result = run(cfg, scale, x, (500,))
     np.testing.assert_allclose(result[0], filt.signal, atol=1e-12)
@@ -112,7 +113,7 @@ def test_gaps_in_the_input_are_flagged_and_do_not_stop_the_stream(cfg, ecg, scal
 
 
 def test_empty_chunk_and_bad_input(cfg, scale):
-    pipe = Pipeline(cfg, scale=scale)
+    pipe = Pipeline(cfg, scale=scale.scale, qrs_height=scale.qrs_height)
     out = pipe.process([])
     assert len(out.signal) == 0 and out.beats == [] and out.cycles == [] and out.blocks == []
     assert pipe.samples_seen == 0
@@ -124,18 +125,20 @@ def test_empty_chunk_and_bad_input(cfg, scale):
 @pytest.mark.parametrize("bad_scale", [0.0, -1.0, float("nan"), float("inf")])
 def test_a_wrong_reference_amplitude_is_refused(cfg, bad_scale):
     with pytest.raises(PreprocessingError):
-        Pipeline(cfg, scale=bad_scale)
+        Pipeline(cfg, scale=bad_scale, qrs_height=1.0)
+    with pytest.raises(PreprocessingError):
+        Pipeline(cfg, scale=1.0, qrs_height=bad_scale)
 
 
 def test_wrong_sampling_rate_is_refused(cfg, scale):
     for fs in (0.0, -360.0, float("nan")):
         with pytest.raises(PreprocessingError):
-            Pipeline(cfg, fs, scale=scale)
+            Pipeline(cfg, fs, scale=scale.scale, qrs_height=scale.qrs_height)
 
 
 def test_reset_starts_a_new_stream(cfg, ecg, scale):
     x = ecg[0][:7200]
-    pipe = Pipeline(cfg, scale=scale)
+    pipe = Pipeline(cfg, scale=scale.scale, qrs_height=scale.qrs_height)
     first = pipe.process(x)
     pipe.reset()
     assert pipe.samples_seen == 0
@@ -146,7 +149,21 @@ def test_reset_starts_a_new_stream(cfg, ecg, scale):
 def test_other_sampling_rate_works(cfg):
     sim = generate_normal_ecg(replace(cfg, signal=replace(cfg.signal, sampling_rate_hz=250.0)), 60.0, seed=2)
     x = np.asarray(sim.signal, dtype=float)
-    filt = CausalFilter(cfg.preprocessing, 250.0).process(x[: int(15 * 250)])
-    pipe = Pipeline(cfg, 250.0, scale=FrozenNormalizer.from_reference(filt.signal).scale)
+    ref = compute_reference(cfg, 250.0, x[: int(15 * 250)])
+    pipe = Pipeline(cfg, 250.0, scale=ref.scale, qrs_height=ref.qrs_height)
     out = pipe.process(x)
     assert len(out.beats) >= 0.95 * len(sim.r_samples) and len(out.cycles) == len(out.beats) - 2
+
+
+def test_compute_reference_gives_scale_and_r_height(cfg, ecg):
+    ref = compute_reference(cfg, FS, ecg[0][: int(15 * FS)])
+    assert ref.scale > 0 and ref.n_beats >= 10
+    # the median R height follows the signal: twice the amplitude, twice the height; the scale follows too
+    twice = compute_reference(cfg, FS, 2.0 * ecg[0][: int(15 * FS)])
+    assert twice.qrs_height == pytest.approx(2.0 * ref.qrs_height, rel=1e-6)
+    assert twice.scale == pytest.approx(2.0 * ref.scale, rel=1e-6)
+
+
+def test_compute_reference_needs_beats(cfg):
+    with pytest.raises(PreprocessingError, match="R peaks"):
+        compute_reference(cfg, FS, 0.01 * np.sin(np.arange(15 * 360) * 0.001))

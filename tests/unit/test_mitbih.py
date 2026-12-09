@@ -284,3 +284,123 @@ def test_sweep_script_runs_end_to_end(mitdir, tmp_path, variants, count):
     )
     assert out.returncode == 0, out.stderr
     assert out.stdout.count("== ") == count and "latency, ms: median" in out.stdout and "tolerance 150 ms" in out.stdout
+
+
+@pytest.fixture(scope="module")
+def synthetic_dir(tmp_path_factory):
+    from ecg_phase_ai.datasets import build_dataset
+
+    out = tmp_path_factory.mktemp("syn") / "ds"
+    build_dataset(load_config(), out, counts={"normal": 4, "mild": 2, "moderate": 2, "severe": 2, "noise_artifacts": 6},
+                  duration_s=60.0, master_seed=3, csv=False, force=False, progress=None)
+    return out
+
+
+def test_measure_rpeak_quality_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    d, _ = mitdir
+    stats = record_stats(d, "100")
+    protocol = build_protocol({"100": stats, "x1": dict(stats), "x2": dict(stats)})
+    protocol["splits"] = {"train": ["100"], "val": [], "test": []}
+    protocol["group_of"] = {"100": "mostly_normal"}
+    protocol["excluded"] = {}
+    path = tmp_path / "p.json"
+    path.write_text(json.dumps(protocol), encoding="utf-8")
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "measure_rpeak_quality.py"), "--dir", str(d), "--protocol", str(path),
+         "--synthetic", str(synthetic_dir), "--splits", "train", "--workers", "1", "--grid"],
+        capture_output=True, text=True, timeout=300,
+    )
+    assert out.returncode == 0, out.stderr
+    assert "== synthetic train" in out.stdout and "== MIT-BIH train (1 records" in out.stdout
+    for name in ("rate_bpm", "rr_min_s", "longest_gap_s", "amp_ratio", "amp_mad_rel"):
+        assert name in out.stdout
+    assert "clean" in out.stdout and "normal" in out.stdout
+    assert out.stdout.count("candidate thresholds") == 2 and "rr_min_s < t" in out.stdout and "longest_gap_s > t" in out.stdout
+
+
+def test_measure_rpeak_quality_script_has_no_test_split():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "measure_rpeak_quality.py"), "--splits", "test"],
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0 and "invalid choice" in out.stderr
+
+
+def _one_record_protocol(d, tmp_path):
+    stats = record_stats(d, "100")
+    protocol = build_protocol({"100": stats, "x1": dict(stats), "x2": dict(stats)})
+    protocol["splits"] = {"train": ["100"], "val": [], "test": []}
+    protocol["group_of"] = {"100": "mostly_normal"}
+    protocol["excluded"] = {}
+    path = tmp_path / "p.json"
+    path.write_text(json.dumps(protocol), encoding="utf-8")
+    return path
+
+
+def test_evaluate_quality_mitbih_script_runs_end_to_end(mitdir, tmp_path):
+    d, _ = mitdir
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evaluate_quality_mitbih.py"), "--dir", str(d),
+         "--protocol", str(_one_record_protocol(d, tmp_path)), "--splits", "train", "--workers", "1"],
+        capture_output=True, text=True, timeout=300,
+    )
+    assert out.returncode == 0, out.stderr
+    assert "== train (1 records" in out.stdout and "normal     blocks flagged" in out.stdout
+    assert "pathology  blocks flagged" in out.stdout and "artifact   blocks flagged" in out.stdout and "false alarms" in out.stdout
+
+
+def test_evaluate_quality_mitbih_grid(mitdir, tmp_path):
+    d, _ = mitdir
+    base = [sys.executable, str(ROOT / "scripts" / "evaluate_quality_mitbih.py"), "--dir", str(d),
+            "--protocol", str(_one_record_protocol(d, tmp_path)), "--splits", "train", "--workers", "1"]
+    grid = subprocess.run(base + ["--grid"], capture_output=True, text=True, timeout=300)
+    assert grid.returncode == 0, grid.stderr
+    assert "grid" in grid.stdout and "hf_mad >" in grid.stdout and "hf_qrs >" in grid.stdout and "run >" in grid.stdout and "sub_max_r <" in grid.stdout and "sub_min_r <" in grid.stdout
+
+
+def test_extreme_run_separates_clipping_from_flat_baseline():
+    from ecg_phase_ai.preprocessing import extreme_run
+
+    rng = np.random.default_rng(0)
+    t = np.arange(360) / 360.0
+    ecg = np.sin(2 * np.pi * 3 * t) + 0.02 * rng.standard_normal(360)
+    assert extreme_run(np.clip(ecg, -0.6, 0.6)) >= 20  # a rail: many identical samples in a row
+    assert extreme_run(ecg) <= 2  # a smooth wave with noise touches its extreme at one sample
+    qrs = np.exp(-(((np.arange(60) - 30) / 4.0) ** 2))
+    baseline = np.round(np.concatenate((0.01 * rng.standard_normal(300), qrs)), 3)  # quantized, noisy baseline at the minimum, one peak
+    assert extreme_run(baseline) < 5  # a flat but noisy baseline is not a rail
+
+
+def test_evaluate_quality_mitbih_script_has_no_test_split():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_quality_mitbih.py"), "--splits", "test"],
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0 and "invalid choice" in out.stderr
+
+
+def test_diagnose_quality_mitbih_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    d, _ = mitdir
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "diagnose_quality_mitbih.py"), "--dir", str(d),
+         "--protocol", str(_one_record_protocol(d, tmp_path)), "--synthetic", str(synthetic_dir), "--workers", "1"],
+        capture_output=True, text=True, timeout=300,
+    )
+    assert out.returncode == 0, out.stderr
+    assert "== MIT-BIH train" in out.stdout and "== synthetic train records" in out.stdout
+    assert "scale/R" in out.stdout and "skipped" not in out.stdout.split("== synthetic")[0].splitlines()[-1]
+    assert any(line.lstrip().startswith("100 ") for line in out.stdout.splitlines())
+
+
+def test_diagnose_quality_mitbih_plot(mitdir, tmp_path):
+    d, _ = mitdir
+    plots = tmp_path / "plots"
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "diagnose_quality_mitbih.py"), "--dir", str(d),
+         "--protocol", str(_one_record_protocol(d, tmp_path)), "--plot", str(plots), "--records", "100", "--workers", "1"],
+        capture_output=True, text=True, timeout=300,
+    )
+    assert out.returncode == 0, out.stderr
+    assert (plots / "quality_100.png").is_file() or "no clean blocks" in out.stdout
+
+
+def test_diagnose_quality_mitbih_script_has_no_test_split():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "diagnose_quality_mitbih.py"), "--splits", "test"],
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0 and "invalid choice" in out.stderr

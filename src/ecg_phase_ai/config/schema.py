@@ -522,10 +522,9 @@ class PreprocessingConfig:
     quality_block_s: float = 1.0
     quality_sub_window_s: float = 0.5  # flat-line check uses windows this long
     quality_flat_std_rel: float = 0.16  # a sub-window is flat if its std < this * reference amplitude
-    quality_flat_fraction_min: float = 0.5  # block is "flat" if at least this share of sub-windows is flat
-    quality_plateau_tol: float = 0.02  # "at the extreme" = within this share of the block range from max/min
-    quality_plateau_max: float = 0.06  # block is "clipped" if more than this share of samples sits at an extreme
-    quality_hf_ratio_max: float = 0.16  # block is "noisy" if rms above lowpass_hz / reference amplitude exceeds this
+    quality_flat_fraction_min: float = 1.0  # block is "flat" if at least this share of sub-windows is flat (1.0: all, a lost signal)
+    quality_clip_run_s: float = 0.015  # block is "clipped" if this many seconds of consecutive samples equal its max or min
+    quality_hf_qrs_max: float = 0.05  # block is "noisy" if rms above lowpass_hz / median R height of the reference exceeds this
     quality_gap_fraction_max: float = 0.0  # block has "gaps" if the share of NaN/Inf samples exceeds this
 
     def __post_init__(self) -> None:
@@ -549,9 +548,8 @@ class PreprocessingConfig:
             raise ConfigError("'quality_sub_window_s' must not exceed 'quality_block_s'")
         _check_range("quality_flat_std_rel", self.quality_flat_std_rel, minimum=0.0, maximum=10.0)
         _check_range("quality_flat_fraction_min", self.quality_flat_fraction_min, strictly_above=0.0, maximum=1.0)
-        _check_range("quality_plateau_tol", self.quality_plateau_tol, strictly_above=0.0, maximum=0.5)
-        _check_range("quality_plateau_max", self.quality_plateau_max, minimum=0.0, maximum=1.0)
-        _check_range("quality_hf_ratio_max", self.quality_hf_ratio_max, strictly_above=0.0, maximum=1000.0)
+        _check_range("quality_clip_run_s", self.quality_clip_run_s, strictly_above=0.0, maximum=1.0)
+        _check_range("quality_hf_qrs_max", self.quality_hf_qrs_max, strictly_above=0.0, maximum=1000.0)
         _check_range("quality_gap_fraction_max", self.quality_gap_fraction_max, minimum=0.0, maximum=1.0)
 
 
