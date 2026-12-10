@@ -638,3 +638,53 @@ def test_build_phase_features_script_runs_end_to_end(mitdir, synthetic_dir, tmp_
 def test_build_phase_features_has_no_test_split():
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_phase_features.py"), "--splits", "test"], capture_output=True, text=True, timeout=60)
     assert out.returncode != 0 and "invalid choice" in out.stderr
+
+
+def test_diagnose_phase_features_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    d, _ = mitdir
+    out_dir = tmp_path / "feat"
+    protocol = _one_record_protocol(d, tmp_path)
+    build = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_phase_features.py"), "--dir", str(d), "--protocol", str(protocol), "--splits", "train",
+         "--out", str(out_dir), "--workers", "1"], capture_output=True, text=True, timeout=600)
+    assert build.returncode == 0, build.stderr
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "diagnose_phase_features.py"), "--protocol", str(protocol), "--features", str(out_dir), "--splits", "train", "--dir", str(d)],
+        capture_output=True, text=True, timeout=300)
+    assert out.returncode == 0, out.stderr
+    print(out.stdout)
+    assert "== MIT-BIH train" in out.stdout and "V1:" in out.stdout and "V2:" in out.stdout and "dphi_qrs not defined in" in out.stdout
+    assert "by beat type" in out.stdout and "where the QRS window fails" in out.stdout
+
+
+def test_diagnose_phase_features_has_no_test_split():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "diagnose_phase_features.py"), "--splits", "test"], capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0 and "invalid choice" in out.stderr
+
+
+def test_diagnose_phase_window_validity_agrees_with_stored_features(mitdir):
+    """The offset analysis re-runs the phase chain: its window mask must give exactly the stored `dphi_qrs` defined flags, also with a dead stretch."""
+    import importlib.util
+
+    from ecg_phase_ai.pipeline import extract_record_features
+
+    spec = importlib.util.spec_from_file_location("diagnose_phase_features", ROOT / "scripts" / "diagnose_phase_features.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _, sim = mitdir
+    cfg = load_config()
+    x = sim.signal.astype(np.float64).copy()
+    x[int(20 * FS) : int(24 * FS)] *= 0.02  # a quiet stretch (no R is found there; the window mask must still say "below threshold")
+    table, meta = extract_record_features(cfg, FS, x)
+    for v in ("v1", "v2"):
+        rows, w = mod.window_validity(cfg, meta, x, v, table.r_sample)
+        col = mod.COL["dphi_qrs"]
+        checked = 0
+        for i, row in enumerate(rows):
+            if row is None or not table.covered[v][i]:
+                continue
+            assert bool(row[0].all()) == bool(table.defined[v][i][col])
+            checked += 1
+        assert checked > 20 and w == 14
+        dead, _ = mod.window_validity(cfg, meta, x, v, np.array([int(21 * FS)]))  # an R position inside the quiet stretch
+        assert dead[0] is not None and not dead[0][0].any() and dead[0][1].max() < cfg.phase.mask_min_amplitude
