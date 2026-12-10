@@ -288,7 +288,7 @@ Event Logging (SQLite) → визуальный и звуковой алерт
 | `artifacts.yaml` *(добавлен в Phase 2)* | уровни артефактов, частота сети, фоновый шум |
 | `dataset.yaml` *(добавлен в Phase 2)* | число и длительность записей, профили, разбиение, master seed |
 | `preprocessing.yaml` *(реализовано в Phase 3)* | параметры фильтров, нормализации, оценки качества |
-| `phase.yaml` *(добавлен в Phase 4)* | длина и окно каузального FIR Hilbert (длина 201 выбрана в шаге 4.2, TD-35), доля амплитуды для маски (0,1, TD-36), полоса V2 (5–15 Гц, TD-37) |
+| `phase.yaml` *(добавлен в Phase 4)* | длина и окно каузального FIR Hilbert (длина 201 выбрана в шаге 4.2, TD-35), доля амплитуды для маски (0,1, TD-36), полоса V2 (3–20 Гц, TD-37), окно QRS признаков цикла (TD-38) |
 | `model.yaml` | архитектуры и их гиперпараметры |
 | `streaming.yaml` | chunk, буфер, скорость воспроизведения |
 | `training.yaml` *(добавлен)* | эпохи, batch, lr, early stopping, seed |
@@ -366,6 +366,6 @@ ecg-phase-ai/
 | `preprocessing` (каузальные фильтры, нормализация, оценка качества по блокам) | реализовано (Phase 3, шаги 3.1–3.2); проверки по R-пикам — шаг 3.6 |
 | `cycle_analysis` (потоковый детектор R-пиков, циклы, RR) | реализовано (Phase 3, шаги 3.3 и 3.6); калибровка и baseline profile — позже |
 | `pipeline` (фильтры → качество → R-пики → циклы; `compute_reference` даёт масштаб и высоту R опорного отрезка) | реализовано (Phase 3, шаг 3.6); фаза и признаки добавятся в Phase 4 |
-| `phase` (каузальный FIR Hilbert `CausalHilbert`, офлайн-эталон `analytic_reference`) | реализовано частично (Phase 4, шаги 4.1–4.4: фильтр, амплитуда, фаза, частота, маски `CausalPhase`; варианты V1–V3 `CausalPhaseVariant`, `CyclePhaseBuilder`); признаки по циклам — шаг 4.5 |
+| `phase` (каузальный FIR Hilbert `CausalHilbert`, офлайн-эталон `analytic_reference`) | реализовано частично (Phase 4, шаги 4.1–4.4: фильтр, амплитуда, фаза, частота, маски `CausalPhase`; варианты V1–V3 `CausalPhaseVariant`, `CyclePhaseBuilder`); признаки по циклам `CycleFeatureExtractor` — шаг 4.5 (TD-38); сборка `PhaseFeaturePipeline` в `pipeline` |
 | `features`, `models`, `training`, `detection`, `alerts`, `streaming` (реальный движок), `evaluation` | не реализовано |
 | Страницы раздела 10 (кроме технического прототипа) | не реализовано |

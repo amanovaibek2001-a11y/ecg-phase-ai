@@ -81,7 +81,8 @@ def measure(signal, fs, beats, variants, mask, config):
         chain = CausalPhaseVariant(phase_config, fs, 1.0, variant)
         out = chain.process(x)
         z = out.i + 1j * out.q
-        height = float(np.median(np.abs(z[beats])))
+        shift = chain.shift  # the band-pass of V2 puts the QRS later than R: look there (fixed after the first run, see METHODOLOGY 6.4)
+        height = float(np.median(np.abs(z[np.minimum(beats + shift, len(z) - 1)])))
         if not height > 0:
             continue
         defined_all = np.abs(z) >= mask * height
@@ -89,7 +90,7 @@ def measure(signal, fs, beats, variants, mask, config):
         delay_ms = 1000.0 * (chain.delay / fs + chain.band_delay_s)
         for seg, (a, b) in eh.SEGMENTS.items():
             offsets = np.arange(int(round(a * fs)), int(round(b * fs)) + 1)
-            idx = beats[:, None] + offsets[None, :]
+            idx = beats[:, None] + shift + offsets[None, :]
             ok = idx < len(z)
             idx = np.where(ok, idx, 0)
             valid = defined_all[idx] & ok

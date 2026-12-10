@@ -1,7 +1,7 @@
 """Variants of the phase representation for the comparison in Exp. 3 (SRS 17; step 4.4).
 
     V1  wide band     the analytic signal of the whole filtered ECG (0.5-40 Hz): `CausalPhase` (step 4.3).
-    V2  narrow band   a causal band-pass (`narrow_low_hz`..`narrow_high_hz`, default 5-15 Hz, the QRS band) in front of the same
+    V2  narrow band   a causal band-pass (`narrow_low_hz`..`narrow_high_hz`, default 3-20 Hz, chosen on train and val in step 4.4, TD-37) in front of the same
                       Hilbert transformer. P and T almost disappear, the phase of the QRS becomes better defined.
                       The band-pass adds its own delay (it depends on the frequency; `band_delay_s` is its value at the centre).
     V3  cycle phase   the linear phase 0..2 pi between two neighbouring R peaks (`CyclePhaseBuilder`). The phase of the sample n
@@ -67,6 +67,7 @@ class CausalPhaseVariant:
         self._phase = CausalPhase(config, fs, reference_amplitude)
         self.delay = self._phase.delay  # Hilbert delay, samples
         self.band_delay_s = self._band.band_delay_s if self._band is not None else 0.0
+        self.shift = int(round(self.band_delay_s * fs))  # the band-pass puts the QRS of V2 this many samples later than R (0 for V1)
         self.settled_from = self._phase.settled_from
 
     def reset(self) -> None:
@@ -82,13 +83,14 @@ class CausalPhaseVariant:
 
 
 def phase_reference_amplitude(config: PhaseConfig, fs: float, filtered_reference, r_samples, variant: str = "v1") -> float:
-    """Median amplitude of the analytic signal of the variant at the R peaks of a FILTERED reference segment."""
+    """Median amplitude of the analytic signal of the variant at the QRS of a FILTERED reference segment: at R + `shift`
+    (the band-pass of V2 moves the QRS later, see `CausalPhaseVariant.shift`; 0 for V1)."""
     x = np.asarray(filtered_reference, dtype=np.float64)
     chain = CausalPhaseVariant(config, fs, 1.0, variant)
     out = chain.process(x)
     amp = out.amplitude
     first = max(chain.settled_from, int(round(0.5 * fs)))
-    r = np.asarray(r_samples, dtype=int)
+    r = np.asarray(r_samples, dtype=int) + chain.shift
     r = r[(r >= first) & (r < len(amp))]
     if len(r) < 3:
         raise PhaseError(f"the reference segment gives {len(r)} usable R peaks, at least 3 are needed")

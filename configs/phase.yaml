@@ -10,6 +10,10 @@ mask_min_amplitude: 0.1   # step 4.3: phase and frequency are marked "not define
 
 # Step 4.4: variants of the phase representation (V1 wide band, V2 narrow band, V3 phase of the cardiac cycle).
 # V2 = band-pass (below) in front of the same Hilbert transformer. The band is chosen on TRAIN only and checked on val.
-narrow_low_hz: 5.0
-narrow_high_hz: 15.0
+narrow_low_hz: 3.0     # 3-20 Hz passed the criterion on train and val; 5-15 Hz failed it in the T wave (TD-37, after the correction of the QRS shift)
+narrow_high_hz: 20.0
 narrow_order: 2        # Butterworth order of the band-pass
+
+# Step 4.5: phase features of a cardiac cycle (TD-38). The QRS window R +- qrs_half_window_s is fixed by the typical QRS width (80-120 ms), not tuned.
+qrs_half_window_s: 0.04
+min_frequency_samples: 5   # a frequency feature is "not defined" with fewer samples of defined frequency

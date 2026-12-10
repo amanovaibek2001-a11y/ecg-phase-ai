@@ -616,9 +616,11 @@ class PhaseConfig:
     window: str = "hamming"  # "hamming" | "kaiser"
     kaiser_beta: float = 8.0  # used only with window "kaiser"
     mask_min_amplitude: float = 0.1  # phase and frequency are "not defined" where the amplitude is below this share of the reference R height
-    narrow_low_hz: float = 5.0  # step 4.4, variant V2: band-pass in front of the Hilbert transformer (QRS band, as in the R-peak detector)
-    narrow_high_hz: float = 15.0
+    narrow_low_hz: float = 3.0  # step 4.4, variant V2: band-pass in front of the Hilbert transformer; 3-20 Hz chosen by the criterion on train and val (TD-37)
+    narrow_high_hz: float = 20.0
     narrow_order: int = 2  # Butterworth order of the band-pass (the band-pass has twice as many poles)
+    qrs_half_window_s: float = 0.04  # step 4.5: the QRS window of the cycle features is R +- this (fixed by the QRS width, not tuned)
+    min_frequency_samples: int = 5  # step 4.5: a frequency feature needs at least this many samples with a defined frequency
 
     def __post_init__(self) -> None:
         _check_int("hilbert_length", self.hilbert_length, minimum=11)
@@ -634,6 +636,8 @@ class PhaseConfig:
         if not self.narrow_low_hz < self.narrow_high_hz:
             raise ConfigError(f"'narrow_low_hz' must be below 'narrow_high_hz', got {self.narrow_low_hz} and {self.narrow_high_hz}")
         _check_int("narrow_order", self.narrow_order, minimum=1)
+        _check_range("qrs_half_window_s", self.qrs_half_window_s, strictly_above=0.0, maximum=0.2)
+        _check_int("min_frequency_samples", self.min_frequency_samples, minimum=2)
         if self.narrow_order > 6:
             raise ConfigError(f"'narrow_order' must be <= 6, got {self.narrow_order}")
 

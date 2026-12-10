@@ -619,3 +619,22 @@ def test_evaluate_phase_variants_has_no_test_split_and_bad_band_is_an_error():
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_phase_variants.py"), "--no-mitbih", "--bands", "20-5"],
                          capture_output=True, text=True, timeout=60)
     assert out.returncode == 1 and "error:" in out.stderr
+
+
+def test_build_phase_features_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    d, _ = mitdir
+    out_dir = tmp_path / "feat"
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_phase_features.py"), "--dir", str(d), "--protocol", str(_one_record_protocol(d, tmp_path)),
+         "--synthetic", str(synthetic_dir), "--splits", "train", "--out", str(out_dir), "--workers", "1"],
+        capture_output=True, text=True, timeout=600,
+    )
+    assert out.returncode == 0, out.stderr
+    assert "== synthetic train" in out.stdout and "== MIT-BIH train (1 records" in out.stdout and "V1:" in out.stdout and "V2:" in out.stdout
+    assert "ready_at - complete_at" in out.stdout
+    assert list(out_dir.glob("*_phase.npz")) and list(out_dir.glob("mitbih_*_phase.json"))
+
+
+def test_build_phase_features_has_no_test_split():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_phase_features.py"), "--splits", "test"], capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0 and "invalid choice" in out.stderr

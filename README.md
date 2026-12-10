@@ -109,7 +109,9 @@ python scripts\evaluate_test_once.py     # ОДИН раз, когда ниче�
 
 Шаг 4.3: `ecg_phase_ai.phase.CausalPhase` из выхода фильтра Гильберта даёт амплитуду, свёрнутую и развёрнутую фазу, мгновенную частоту и маски (`valid`, `frequency_valid`; порог — `mask_min_amplitude` · опорная амплитуда R). Значения не заменяются, ненадёжные отсчёты помечены маской.
 
-Шаг 4.4: варианты фазы V1 (широкая полоса), V2 (узкая полоса 5–15 Гц перед фильтром Гильберта) и V3 (фаза цикла 0…2π между R-пиками): `ecg_phase_ai.phase.CausalPhaseVariant`, `CyclePhaseBuilder`. Полоса V2 5–15 Гц подтверждена на train и val (METHODOLOGY 6.2). Измерение свойств: `python scripts\evaluate_phase_variants.py --synthetic data\generated\quality_eval` (test недоступен).
+Шаг 4.4: варианты фазы V1 (широкая полоса), V2 (узкая полоса 3–20 Гц перед фильтром Гильберта) и V3 (фаза цикла 0…2π между R-пиками): `ecg_phase_ai.phase.CausalPhaseVariant`, `CyclePhaseBuilder`. Полоса V2 выбрана по критерию на train и val (METHODOLOGY 6.4). Измерение свойств: `python scripts\evaluate_phase_variants.py --synthetic data\generated\quality_eval` (test недоступен).
+
+Шаг 4.5: фазовые признаки цикла (7 чисел для V1 и V2, маски): `python scripts\build_phase_features.py --synthetic data\generated\quality_eval` (train и val; файлы `<запись>_phase.npz` и `.json` в `data\processed\phase_features`). В шаге 4.4 найдена и исправлена ошибка сдвига QRS у V2; после повторного измерения полоса V2 = 3–20 Гц (TD-37).
 
 ```powershell
 python scripts\evaluate_hilbert.py --synthetic data\generated\quality_eval --splits train
