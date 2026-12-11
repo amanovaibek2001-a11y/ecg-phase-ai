@@ -36,7 +36,5 @@ experiments/logs/*
 !experiments/logs/.gitkeep
 
 # Phase 6: trained models, logs and plots are re-created by the scripts
-models/autoencoders/
-models/baselines/
 experiments/*.log
 reports/quality_plots/
