@@ -1,0 +1,6 @@
+# Window of a cardiac cycle given to the models (Phase 5, step 5.1, TD-39).
+# The window is fixed in time around the R peak: R - pre_s ... R + post_s (at 360 Hz: 90 + 162 = 252 samples, R at index 90).
+# Fixed in advance by the typical P-QRS-T duration; not tuned on validation data.
+
+pre_s: 0.25    # before R: P wave and the start of the QRS
+post_s: 0.45   # after R: ST segment and the T wave

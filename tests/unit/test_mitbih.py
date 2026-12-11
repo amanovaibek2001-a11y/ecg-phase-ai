@@ -688,3 +688,266 @@ def test_diagnose_phase_window_validity_agrees_with_stored_features(mitdir):
         assert checked > 20 and w == 14
         dead, _ = mod.window_validity(cfg, meta, x, v, np.array([int(21 * FS)]))  # an R position inside the quiet stretch
         assert dead[0] is not None and not dead[0][0].any() and dead[0][1].max() < cfg.phase.mask_min_amplitude
+
+
+def test_build_cycle_sets_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    from ecg_phase_ai.datasets import load_splits
+    from ecg_phase_ai.features import LABEL_NORMAL, load_cycle_set, normal_train_mask
+
+    d, _ = mitdir
+    protocol = _one_record_protocol(d, tmp_path)
+    feats, sets = tmp_path / "feat", tmp_path / "sets"
+    build = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_phase_features.py"), "--dir", str(d), "--protocol", str(protocol), "--splits", "train",
+         "--synthetic", str(synthetic_dir), "--out", str(feats), "--workers", "1"], capture_output=True, text=True, timeout=900)
+    assert build.returncode == 0, build.stderr
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_cycle_sets.py"), "--dir", str(d), "--protocol", str(protocol), "--splits", "train",
+         "--synthetic", str(synthetic_dir), "--features", str(feats), "--out", str(sets), "--workers", "1"], capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    assert "== MIT-BIH train" in out.stdout and "== synthetic train" in out.stdout and "window labels:" in out.stdout
+    assert "clean normal cycles for training" in out.stdout and "were not found" not in out.stdout
+    cs = load_cycle_set(sets, "mitbih_100")
+    assert cs.source == "mitbih" and cs.window_n == 252 and cs.window_ok.sum() > 20
+    assert (cs.label == LABEL_NORMAL).any() and normal_train_mask(cs, "v1").sum() > 10
+    assert set(cs.symbol[cs.window_ok]) <= {"", "N", "V", "L"}  # the record has N, one V and one L beat
+    syn = load_splits(synthetic_dir)["train"][0]
+    assert load_cycle_set(sets, syn).source == "synthetic"
+
+
+def test_build_cycle_sets_computes_missing_features_and_skips_stale_ones(mitdir, tmp_path):
+    import json
+
+    d, _ = mitdir
+    protocol = _one_record_protocol(d, tmp_path)
+    cmd = [sys.executable, str(ROOT / "scripts" / "build_cycle_sets.py"), "--dir", str(d), "--protocol", str(protocol), "--splits", "train",
+           "--workers", "1", "--features", str(tmp_path / "nofeat"), "--out", str(tmp_path / "sets")]
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    assert "were not found for 1 records and were computed" in out.stdout
+    feats = tmp_path / "stale"
+    feats.mkdir()
+    build = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_phase_features.py"), "--dir", str(d), "--protocol", str(protocol), "--splits", "train",
+         "--workers", "1", "--out", str(feats)], capture_output=True, text=True, timeout=900)
+    assert build.returncode == 0, build.stderr
+    meta_path = feats / "mitbih_100_phase.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["hilbert_length"] = 101
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    cmd[cmd.index("--features") + 1] = str(feats)
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0 and "skipped mitbih_100" in out.stdout and "hilbert_length" in out.stdout
+
+
+def test_build_cycle_sets_has_no_test_split():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_cycle_sets.py"), "--splits", "test"], capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0 and "invalid choice" in out.stderr
+
+
+def _trainable_sets(mitdir, synthetic_dir, tmp_path):
+    """Cycle sets and a protocol for the training scripts: the one MIT-BIH record is used as val as well (only to run the scripts)."""
+    import json as _json
+    import shutil
+
+    from ecg_phase_ai.datasets import load_splits
+
+    d, _ = mitdir
+    protocol = _one_record_protocol(d, tmp_path)
+    data = _json.loads(protocol.read_text(encoding="utf-8"))
+    feats, sets = tmp_path / "feat", tmp_path / "sets"
+    build = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_cycle_sets.py"), "--dir", str(d), "--protocol", str(protocol), "--splits", "train",
+         "--synthetic", str(synthetic_dir), "--features", str(feats), "--out", str(sets), "--workers", "1"], capture_output=True, text=True, timeout=900)
+    assert build.returncode == 0, build.stderr
+    for ext in ("npz", "json"):
+        shutil.copy(sets / f"mitbih_100_cycles.{ext}", sets / f"mitbih_x1_cycles.{ext}")
+    syn = load_splits(synthetic_dir)
+    for rid in syn["val"]:
+        for ext in ("npz", "json"):
+            if not (sets / f"{rid}_cycles.{ext}").exists():
+                shutil.copy(sets / f"{syn['train'][0]}_cycles.{ext}", sets / f"{rid}_cycles.{ext}")
+    data["splits"] = {"train": ["100"], "val": ["x1"], "test": ["x2"]}
+    data["group_of"] = {"100": "mostly_normal", "x1": "mostly_normal", "x2": "mostly_normal"}
+    protocol.write_text(_json.dumps(data), encoding="utf-8")
+    return protocol, sets
+
+
+def test_train_baselines_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    models = tmp_path / "models"
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "train_baselines.py"), "--protocol", str(protocol), "--synthetic", str(synthetic_dir),
+         "--cycles", str(sets), "--out", str(models)], capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    assert "== branch synthetic" in out.stdout and "== branch mitbih" in out.stdout and "iforest_c_v2" in out.stdout and "rule" in out.stdout
+    assert (models / "mitbih_pca_a.joblib").exists() and (models / "synthetic_iforest_b_v1.json").exists() and (models / "mitbih_rule.joblib").exists()
+
+
+def test_train_autoencoder_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    models = tmp_path / "ae"
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "train_autoencoder.py"), "--protocol", str(protocol), "--synthetic", str(synthetic_dir),
+         "--cycles", str(sets), "--out", str(models), "--epochs", "3", "--device", "cpu"], capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    assert "== branch synthetic" in out.stdout and "== branch mitbih" in out.stdout and "dense_ae_c_v1" in out.stdout and "device: cpu; seeds [42]" in out.stdout
+    assert (models / "mitbih_dense_ae_a.pt").exists() and (models / "synthetic_dense_ae_b_v1.json").exists()
+
+
+def test_train_autoencoder_script_conv_with_several_seeds(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    models = tmp_path / "ae"
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "train_autoencoder.py"), "--protocol", str(protocol), "--synthetic", str(synthetic_dir),
+         "--cycles", str(sets), "--out", str(models), "--epochs", "2", "--device", "cpu", "--arch", "conv", "--seeds", "1", "2", "--branches", "mitbih"],
+        capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    assert "conv autoencoder" in out.stdout and "conv_ae_c_v1" in out.stdout and "over 2 seeds, mean (min-max)" in out.stdout and "device: cpu; seeds [1, 2]" in out.stdout
+    assert "conv_ae_b" not in out.stdout
+    assert (models / "mitbih_conv_ae_a_s1.pt").exists() and (models / "mitbih_conv_ae_c_v1_s2.json").exists()
+    bad = subprocess.run([sys.executable, str(ROOT / "scripts" / "train_autoencoder.py"), "--protocol", str(protocol), "--cycles", str(sets), "--arch", "conv",
+                          "--inputs", "b", "--branches", "mitbih"], capture_output=True, text=True, timeout=300)
+    assert bad.returncode != 0 and "needs the ECG window" in bad.stderr
+
+
+def test_evaluate_thresholds_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    base, ae = tmp_path / "base", tmp_path / "ae"
+    common = ["--protocol", str(protocol), "--synthetic", str(synthetic_dir), "--cycles", str(sets)]
+    for cmd in ([ "train_baselines.py", "--out", str(base)],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu"],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--arch", "conv"]):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / cmd[0]), *common, *cmd[1:]], capture_output=True, text=True, timeout=900)
+        assert run.returncode == 0, run.stderr
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_thresholds.py"), *common, "--baselines", str(base), "--autoencoders", str(ae), "--save"],
+                         capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    import json as _json
+    saved = _json.loads((ae / "mitbih_conv_ae_c_v1.json").read_text(encoding="utf-8")) if (ae / "mitbih_conv_ae_c_v1.json").exists() else _json.loads((ae / "mitbih_conv_ae_c_v1_s42.json").read_text(encoding="utf-8"))
+    assert saved["thresholds"]["selected_method"] is None and set(saved["thresholds"]["values"]) >= {"fixed", "pct", "mean+3sd", "best-F1"}
+    assert saved["thresholds"]["source"]["branch"] == "mitbih"
+    assert _json.loads((base / "synthetic_pca_a.json").read_text(encoding="utf-8"))["thresholds"]["values"]
+    assert "== branch synthetic: thresholds from the synthetic val records" in out.stdout and "== branch mitbih: thresholds from the MIT-BIH val records" in out.stdout
+    for word in ("pca_a", "pca_c_v1", "dense_ae_a", "conv_ae_c_v1", "best-F1", "adaptive", "mean+3sd", "on MIT-BIH val*", "on synthetic val*"):
+        assert word in out.stdout
+    assert "no saved model found" not in out.stdout
+
+
+def test_evaluate_inputs_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    base, ae, out_dir = tmp_path / "base", tmp_path / "ae", tmp_path / "exp3"
+    common = ["--protocol", str(protocol), "--synthetic", str(synthetic_dir), "--cycles", str(sets)]
+    for cmd in (["train_baselines.py", "--out", str(base)],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--seeds", "42", "43"],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--arch", "conv", "--seeds", "42", "43"]):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / cmd[0]), *common, *cmd[1:]], capture_output=True, text=True, timeout=900)
+        assert run.returncode == 0, run.stderr
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_inputs.py"), *common, "--baselines", str(base), "--autoencoders", str(ae),
+                          "--seeds", "42", "43", "--out", str(out_dir), "--bootstrap-n", "50"], capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    for word in ("== branch mitbih", "== branch synthetic", "dense_ae", "conv_ae", "pca", "c_v1 - a", "-> "):
+        assert word in out.stdout
+    assert any(w in out.stdout for w in ("gain shown", "loss shown", "not shown"))
+    res = _json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
+    assert res["split"] == "val" and res["seeds_rule"]["agreement"] == 0.8 and res["evaluation_config"]["bootstrap_n"] == 50
+    assert "evaluating dense_ae on MIT-BIH val" in out.stderr
+    fam = res["results"]["mitbih"]["MIT-BIH val"]["dense_ae"]
+    assert set(fam["inputs"]) >= {"a", "b_v1", "c_v1"} and set(fam["inputs"]["a"]["seeds"]) == {"42", "43"}
+    assert "c_v1 - a" in fam["comparisons"] and fam["comparisons"]["c_v1 - a"]["verdict"]["roc_auc"]["n_seeds"] == 2
+    assert (out_dir / "inputs.csv").read_text(encoding="utf-8").startswith("branch,evaluated_on,family,input,seed")
+    assert (out_dir / "comparisons.csv").exists()
+
+
+def test_select_threshold_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+
+    import shutil
+
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    for ext in ("npz", "json"):  # leave one record out needs two val records: a second copy of the same small record
+        shutil.copy(sets / f"mitbih_100_cycles.{ext}", sets / f"mitbih_x3_cycles.{ext}")
+    meta = _json.loads(protocol.read_text(encoding="utf-8"))
+    meta["splits"]["val"] = ["x1", "x3"]
+    meta["group_of"]["x3"] = "mostly_normal"
+    protocol.write_text(_json.dumps(meta), encoding="utf-8")
+    base, ae, out_dir = tmp_path / "base", tmp_path / "ae", tmp_path / "sel"
+    common = ["--protocol", str(protocol), "--synthetic", str(synthetic_dir), "--cycles", str(sets)]
+    for cmd in (["train_baselines.py", "--out", str(base)],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--seeds", "42", "43"],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--arch", "conv", "--seeds", "42", "43"]):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / cmd[0]), *common, *cmd[1:]], capture_output=True, text=True, timeout=900)
+        assert run.returncode == 0, run.stderr
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "select_threshold.py"), *common, "--baselines", str(base), "--autoencoders", str(ae),
+                          "--seeds", "42", "43", "--out", str(out_dir), "--save"], capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    for word in ("== branch mitbih", "== branch synthetic", "-> selected:", "best-F1", "label-free", "saved into"):
+        assert word in out.stdout
+    res = _json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
+    assert res["split"] == "val" and res["rule"]["fpr_cap"] == 0.03 and set(res["results"]) == {"mitbih", "synthetic"}
+    assert (out_dir / "summary.csv").read_text(encoding="utf-8").startswith("branch,family,input,seed,method")
+    saved = _json.loads((ae / "mitbih_dense_ae_a_s42.json").read_text(encoding="utf-8"))["thresholds"]
+    assert set(saved["values"]) >= {"fixed", "pct", "mean+3sd", "best-F1"} and saved["source"]["step"] == "6.4"
+    assert saved["selected_method"] == res["results"]["mitbih"]["selection"]["selected"] and saved["selection"]["rule"] == "TD-48"
+
+
+def test_evaluate_transfer_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+    import shutil
+
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    for ext in ("npz", "json"):
+        shutil.copy(sets / f"mitbih_100_cycles.{ext}", sets / f"mitbih_x3_cycles.{ext}")
+    meta = _json.loads(protocol.read_text(encoding="utf-8"))
+    meta["splits"]["val"] = ["x1", "x3"]
+    meta["group_of"]["x3"] = "mostly_normal"
+    protocol.write_text(_json.dumps(meta), encoding="utf-8")
+    base, ae, out_dir = tmp_path / "base", tmp_path / "ae", tmp_path / "tr"
+    common = ["--protocol", str(protocol), "--synthetic", str(synthetic_dir), "--cycles", str(sets)]
+    for cmd in (["train_baselines.py", "--out", str(base)],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--seeds", "42", "43"],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--arch", "conv", "--seeds", "42", "43"]):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / cmd[0]), *common, *cmd[1:]], capture_output=True, text=True, timeout=900)
+        assert run.returncode == 0, run.stderr
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_transfer.py"), *common, "--baselines", str(base), "--autoencoders", str(ae),
+                          "--seeds", "42", "43", "--n-cal", "5", "--bootstrap-n", "50", "--out", str(out_dir)], capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    for word in ("== calibration of 5 cycles", "T0", "T1", "T2", "R1", "T2-T1", "T1-R1", "admitted"):
+        assert word in out.stdout
+    assert "dense_ae a seed 42" in out.stderr
+    res = _json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
+    assert res["split"] == "mitbih val" and res["n_cal"] == [5] and any(c["family"] == "conv_ae" for c in res["cells"])
+    assert (out_dir / "comparisons.csv").read_text(encoding="utf-8").startswith("family,input,n_cal,comparison,metric")
+
+
+def test_evaluate_thresholds_says_when_models_are_missing(mitdir, synthetic_dir, tmp_path):
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_thresholds.py"), "--protocol", str(protocol), "--cycles", str(sets),
+                          "--baselines", str(tmp_path / "none"), "--autoencoders", str(tmp_path / "none"), "--branches", "mitbih"],
+                         capture_output=True, text=True, timeout=300)
+    assert out.returncode == 0 and "no saved model found" in out.stdout
+
+
+def test_train_autoencoder_needs_synthetic_for_that_branch(mitdir, tmp_path):
+    pytest.importorskip("torch")
+    d, _ = mitdir
+    protocol = _one_record_protocol(d, tmp_path)
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "train_autoencoder.py"), "--branches", "synthetic", "--protocol", str(protocol),
+                          "--cycles", str(tmp_path)], capture_output=True, text=True, timeout=120)
+    assert out.returncode != 0 and "needs --synthetic" in out.stderr
+
+
+def test_train_baselines_needs_synthetic_for_that_branch(mitdir, tmp_path):
+    d, _ = mitdir
+    protocol = _one_record_protocol(d, tmp_path)
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "train_baselines.py"), "--branches", "synthetic", "--protocol", str(protocol),
+                          "--cycles", str(tmp_path)], capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0 and "needs --synthetic" in out.stderr

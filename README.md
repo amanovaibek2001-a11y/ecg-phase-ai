@@ -111,6 +111,18 @@ python scripts\evaluate_test_once.py     # ОДИН раз, когда ниче�
 
 Шаг 4.4: варианты фазы V1 (широкая полоса), V2 (узкая полоса 3–20 Гц перед фильтром Гильберта) и V3 (фаза цикла 0…2π между R-пиками): `ecg_phase_ai.phase.CausalPhaseVariant`, `CyclePhaseBuilder`. Полоса V2 выбрана по критерию на train и val (METHODOLOGY 6.4). Измерение свойств: `python scripts\evaluate_phase_variants.py --synthetic data\generated\quality_eval` (test недоступен).
 
+Шаг 5.1: наборы циклов для моделей (окно ЭКГ 252 отсчёта вокруг R, RR, фазовые признаки, метки): `python scripts\build_cycle_sets.py --synthetic data\generated\quality_eval --splits train val` (читает `data\processed\phase_features`, пишет `data\processed\cycle_sets`). Параметры: `configs\cycles.yaml`. Модели в этом шаге не обучаются.
+
+Шаг 5.2: классические baseline (PCA, Isolation Forest, правило по RR/амплитуде): `python scripts\train_baselines.py --synthetic data\generated\quality_eval` (читает `data\processed\cycle_sets`, обучает на чистых нормальных циклах train, печатает предварительные ROC-AUC и PR-AUC на val, сохраняет модели в `models\baselines`). Test не открывается.
+
+Шаг 5.6: метаданные моделей и проверка совместимости. Модели, сохранённые до 5.6, нужно обучить заново (команды выше); затем `python -u scripts\evaluate_thresholds.py --synthetic data\generated\quality_eval --save` записывает пороги в JSON каждой модели (метод не выбирается до Phase 6).
+
+Шаг 5.3: Dense-автоэнкодер (нужен PyTorch): `python scripts\train_autoencoder.py --synthetic data\generated\quality_eval` (обучает на чистых нормальных циклах train на входах A, B (V1), C (V1), ранняя остановка по нормальным циклам val, печатает предварительные ROC-AUC и PR-AUC на val, сохраняет модели в `models\autoencoders`). Test не открывается.
+
+Шаг 5.4: 1D Conv-автоэнкодер (входы A и C): `python scripts\train_autoencoder.py --synthetic data\generated\quality_eval --arch conv --seeds 42 43 44` (по каждому seed своя модель в `models\autoencoders`, в конце среднее и размах AUC и PR). Test не открывается.
+
+Шаг 5.5: пороги на score: `python scripts\evaluate_thresholds.py --synthetic data\generated\quality_eval` (загружает сохранённые модели из `models\baselines` и `models\autoencoders`, печатает пороги fixed, pct, mean+3sd, best-F1, adaptive и их доли найденной патологии и ложных пометок на val; только циклы, не события). Test не открывается.
+
 Шаг 4.6: диагностика неопределённых значений `dphi_qrs`: `python scripts\diagnose_phase_features.py --splits train val` (по записям, по типам ударов, по смещению внутри окна; только чтение).
 
 Шаг 4.5: фазовые признаки цикла (7 чисел для V1 и V2, маски): `python scripts\build_phase_features.py --synthetic data\generated\quality_eval` (train и val; файлы `<запись>_phase.npz` и `.json` в `data\processed\phase_features`). В шаге 4.4 найдена и исправлена ошибка сдвига QRS у V2; после повторного измерения полоса V2 = 3–20 Гц (TD-37).

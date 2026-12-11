@@ -1,0 +1,14 @@
+# Event-level evaluation (Phase 6, step 6.2, TD-46). Provisional: examined on train and val only, fixed before the one look at test (R-04).
+merge_gap_cycles: 2        # pathology runs separated by at most this many normal cycles form one event
+continuous_share: 0.5      # a record with a larger share of pathology cycles is "continuous pathology" (R-34): reported apart
+tolerance_before_s: 1.0    # an alarm counts for an event from (start - before) to (end + after); the effect of an event reaches outside its label (R-30)
+tolerance_after_s: 2.0
+confirm_k: 2               # an alarm needs k suspicious cycles among the last m
+confirm_m: 3
+hysteresis_cycles: 3       # after an alarm a new one only after this many normal cycles in a row
+bootstrap_n: 2000          # resamples of records for confidence intervals (TD-45)
+confidence: 0.95
+bootstrap_seed: 0
+seed_agreement: 0.8       # Exp. 3: a difference between inputs is called shown if its interval excludes 0 with the same sign in this share of the seeds (4 of 5)
+selection_fpr_cap: 0.03    # step 6.4: a threshold method is admitted if its median held-out share of normal cycles flagged is at most this
+selection_f1_tie: 0.01     # step 6.4: methods within this of the best median F1 are tied; the order pct, mean+3sd, fixed decides

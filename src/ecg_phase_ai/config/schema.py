@@ -643,6 +643,171 @@ class PhaseConfig:
 
 
 @dataclass(frozen=True)
+class CyclesConfig:
+    """configs/cycles.yaml: the window of a cardiac cycle given to the models (Phase 5, step 5.1, TD-39).
+
+    The window is fixed in time (not stretched to the cycle length), so that the RR information is not erased (METHODOLOGY 7).
+    Both values are fixed in advance by the typical P-QRS-T duration, they are not tuned on validation data.
+    """
+
+    pre_s: float = 0.25  # seconds before the R peak (P wave and the start of the QRS)
+    post_s: float = 0.45  # seconds after the R peak (ST segment and the T wave)
+
+    def __post_init__(self) -> None:
+        _check_range("pre_s", self.pre_s, strictly_above=0.0, maximum=1.0)
+        _check_range("post_s", self.post_s, strictly_above=0.0, maximum=2.0)
+
+
+@dataclass(frozen=True)
+class BaselineConfig:
+    """configs/baselines.yaml: classical baselines without a neural network (Phase 5, step 5.2, TD-40).
+
+    All values are fixed in advance (usual defaults), they are not tuned on validation data.
+    """
+
+    pca_variance: float = 0.95  # PCA keeps components that explain this share of the variance of the normal training cycles
+    forest_trees: int = 200  # Isolation Forest
+    forest_samples: int = 256  # rows drawn for every tree
+    rule_reference_s: float = 15.0  # the reference RR of the rule baseline is the median RR of the cycles in the first seconds of the record
+    rule_amplitude_window_s: float = 0.015  # the R amplitude of the rule baseline is the largest |value| of the window within R +- this
+
+    def __post_init__(self) -> None:
+        _check_range("pca_variance", self.pca_variance, strictly_above=0.0, maximum=1.0)
+        _check_int("forest_trees", self.forest_trees, minimum=10)
+        _check_int("forest_samples", self.forest_samples, minimum=2)
+        _check_range("rule_reference_s", self.rule_reference_s, strictly_above=1.0, maximum=120.0)
+        _check_range("rule_amplitude_window_s", self.rule_amplitude_window_s, strictly_above=0.0, maximum=0.1)
+
+
+@dataclass(frozen=True)
+class ModelConfig:
+    """configs/model.yaml: architecture of the neural networks (Phase 5; step 5.3: Dense autoencoder, TD-41; step 5.4: Conv autoencoder, TD-42).
+
+    Sizes are fixed in advance and are not tuned on validation data. Dense: for an input of `d` numbers every hidden layer is at most `d` wide
+    and the latent size is at most `d // 4` (at least 2), so that a narrow input (variant B, 16 numbers) still has a bottleneck.
+    Conv: three strided 1D convolutions over the ECG window; RR (and for the input C the phase features and their masks) pass through a small
+    side branch and join the window in the latent layer; the input B has no window and is not served by the Conv autoencoder.
+    """
+
+    dense_hidden: list = field(default_factory=lambda: [128, 64])  # widths of the encoder layers before the latent layer (the decoder mirrors them)
+    dense_latent: int = 16  # size of the latent layer
+    conv_channels: list = field(default_factory=lambda: [16, 32, 64])  # channels of the convolutions (every one halves the length)
+    conv_kernels: list = field(default_factory=lambda: [7, 7, 5])  # odd kernel sizes, one per convolution
+    conv_latent: int = 16
+    conv_side_hidden: int = 16  # width of the side branch (RR, phase features, masks)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.dense_hidden, (list, tuple)) or not 1 <= len(self.dense_hidden) <= 6:
+            raise ConfigError(f"'dense_hidden' must be a list of 1-6 layer widths, got {self.dense_hidden!r}")
+        for width in self.dense_hidden:
+            _check_int("dense_hidden[]", width, minimum=2)
+        if list(self.dense_hidden) != sorted(self.dense_hidden, reverse=True):
+            raise ConfigError(f"'dense_hidden' must not grow from layer to layer, got {list(self.dense_hidden)}")
+        _check_int("dense_latent", self.dense_latent, minimum=2)
+        if self.dense_latent > min(self.dense_hidden):
+            raise ConfigError("'dense_latent' must not exceed the narrowest hidden layer")
+        if not isinstance(self.conv_channels, (list, tuple)) or not 1 <= len(self.conv_channels) <= 4:
+            raise ConfigError(f"'conv_channels' must be a list of 1-4 channel counts, got {self.conv_channels!r}")
+        for c in self.conv_channels:
+            _check_int("conv_channels[]", c, minimum=1)
+        if not isinstance(self.conv_kernels, (list, tuple)) or len(self.conv_kernels) != len(self.conv_channels):
+            raise ConfigError("'conv_kernels' must have one kernel size per entry of 'conv_channels'")
+        for k in self.conv_kernels:
+            _check_int("conv_kernels[]", k, minimum=3)
+            if k % 2 == 0:
+                raise ConfigError(f"'conv_kernels' must be odd numbers, got {list(self.conv_kernels)}")
+        _check_int("conv_latent", self.conv_latent, minimum=2)
+        _check_int("conv_side_hidden", self.conv_side_hidden, minimum=2)
+
+
+@dataclass(frozen=True)
+class TrainingConfig:
+    """configs/training.yaml: training of the neural networks (Phase 5, step 5.3, TD-41).
+
+    Early stopping looks at the reconstruction error on the clean normal cycles of the validation records (SRS 9.5); the labels of
+    pathology are not used for it. Values are fixed in advance. The device and the seed are taken from `system.yaml`.
+    """
+
+    epochs: int = 200  # upper limit; early stopping normally ends the training earlier
+    batch_size: int = 256
+    learning_rate: float = 1e-3  # Adam
+    weight_decay: float = 0.0
+    patience: int = 15  # epochs without improvement of the validation error before the training stops
+    min_delta: float = 1e-4  # smallest decrease of the validation error that counts as an improvement
+
+    def __post_init__(self) -> None:
+        _check_int("epochs", self.epochs, minimum=1)
+        _check_int("batch_size", self.batch_size, minimum=2)
+        _check_range("learning_rate", self.learning_rate, strictly_above=0.0, maximum=1.0)
+        _check_range("weight_decay", self.weight_decay, minimum=0.0, maximum=1.0)
+        _check_int("patience", self.patience, minimum=1)
+        _check_range("min_delta", self.min_delta, minimum=0.0, maximum=1.0)
+
+
+@dataclass(frozen=True)
+class ThresholdConfig:
+    """configs/thresholds.yaml: thresholds on the anomaly score (Phase 5, step 5.5, TD-43; SRS 9.7).
+
+    All values are fixed in advance and are not tuned on test data. The score is the reconstruction error in the standardized space (1.0 is the
+    error of predicting the mean of the training cycles); a score at or above the threshold is flagged.
+    """
+
+    fixed_value: float = 1.0  # fixed threshold in units of the standardized error
+    percentile: float = 99.0  # statistical: percentile of the scores of the normal validation cycles
+    std_factor: float = 3.0  # statistical: mean + std_factor * standard deviation of the same scores
+    adaptive_cycles: int = 30  # adaptive: the first cycles of a record that calibrate its threshold
+    adaptive_min_ratio: float = 0.5  # adaptive: the record ratio is kept within these limits
+    adaptive_max_ratio: float = 2.0
+
+    def __post_init__(self) -> None:
+        _check_range("fixed_value", self.fixed_value, strictly_above=0.0)
+        _check_range("percentile", self.percentile, strictly_above=50.0, maximum=100.0)
+        _check_range("std_factor", self.std_factor, strictly_above=0.0, maximum=20.0)
+        _check_int("adaptive_cycles", self.adaptive_cycles, minimum=5)
+        _check_range("adaptive_min_ratio", self.adaptive_min_ratio, strictly_above=0.0, maximum=1.0)
+        _check_range("adaptive_max_ratio", self.adaptive_max_ratio, minimum=1.0, maximum=100.0)
+
+
+@dataclass(frozen=True)
+class EvaluationConfig:
+    """configs/evaluation.yaml: event-level evaluation (Phase 6, step 6.2, TD-46; SRS 14.4).
+
+    Values are provisional: tolerances and k, m are examined on train and val only (R-04) and fixed before the one look at test.
+    """
+
+    merge_gap_cycles: int = 2  # pathology runs separated by at most this many normal cycles form one event
+    continuous_share: float = 0.5  # a record with a larger share of pathology cycles is "continuous pathology": reported apart (R-34)
+    tolerance_before_s: float = 1.0  # an alarm counts for an event from (start - before) ...
+    tolerance_after_s: float = 2.0  # ... to (end + after); the effect of an event reaches outside its label (R-30)
+    confirm_k: int = 2  # an alarm needs k suspicious cycles among the last m
+    confirm_m: int = 3
+    hysteresis_cycles: int = 3  # after an alarm, a new one only after this many normal cycles in a row
+    bootstrap_n: int = 2000  # resamples of records for confidence intervals (TD-45)
+    confidence: float = 0.95
+    bootstrap_seed: int = 0
+    selection_fpr_cap: float = 0.03  # step 6.4: a threshold method is admitted if its median held-out share of normal cycles flagged is at most this
+    selection_f1_tie: float = 0.01  # step 6.4: methods whose median F1 is within this of the best count as tied; the order of preference then decides
+    seed_agreement: float = 0.8  # Exp. 3: a difference between inputs is called shown if its interval excludes 0 with the same sign in this share of the seeds
+
+    def __post_init__(self) -> None:
+        _check_int("merge_gap_cycles", self.merge_gap_cycles, minimum=0)
+        _check_range("continuous_share", self.continuous_share, strictly_above=0.0, maximum=1.0)
+        _check_range("tolerance_before_s", self.tolerance_before_s, minimum=0.0, maximum=30.0)
+        _check_range("tolerance_after_s", self.tolerance_after_s, minimum=0.0, maximum=30.0)
+        _check_int("confirm_k", self.confirm_k, minimum=1)
+        _check_int("confirm_m", self.confirm_m, minimum=1)
+        if self.confirm_k > self.confirm_m:
+            raise ConfigError(f"'confirm_k' ({self.confirm_k}) must not exceed 'confirm_m' ({self.confirm_m})")
+        _check_int("hysteresis_cycles", self.hysteresis_cycles, minimum=1)
+        _check_int("bootstrap_n", self.bootstrap_n, minimum=10)
+        _check_range("confidence", self.confidence, minimum=0.5, maximum=0.999)
+        _check_int("bootstrap_seed", self.bootstrap_seed, minimum=0)
+        _check_range("seed_agreement", self.seed_agreement, strictly_above=0.5, maximum=1.0)
+        _check_range("selection_fpr_cap", self.selection_fpr_cap, strictly_above=0.0, maximum=1.0)
+        _check_range("selection_f1_tie", self.selection_f1_tie, minimum=0.0, maximum=0.5)
+
+
+@dataclass(frozen=True)
 class AppConfig:
     """All configuration sections together."""
 
@@ -658,3 +823,9 @@ class AppConfig:
     preprocessing: PreprocessingConfig
     rpeak: RPeakConfig
     phase: PhaseConfig
+    cycles: CyclesConfig
+    baselines: BaselineConfig
+    model: ModelConfig
+    training: TrainingConfig
+    thresholds: ThresholdConfig
+    evaluation: EvaluationConfig

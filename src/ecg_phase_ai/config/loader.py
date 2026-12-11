@@ -12,9 +12,13 @@ from .schema import (
     AnomalyConfig,
     AppConfig,
     ArtifactConfig,
+    BaselineConfig,
     ConfigError,
+    CyclesConfig,
     DatasetConfig,
+    EvaluationConfig,
     GeneratorConfig,
+    ModelConfig,
     PhaseConfig,
     PreprocessingConfig,
     RPeakConfig,
@@ -22,6 +26,8 @@ from .schema import (
     StorageConfig,
     StreamingConfig,
     SystemConfig,
+    ThresholdConfig,
+    TrainingConfig,
     UIConfig,
 )
 
@@ -39,6 +45,12 @@ SECTIONS: dict[str, tuple[str, type]] = {
     "preprocessing": ("preprocessing.yaml", PreprocessingConfig),
     "rpeak": ("rpeak.yaml", RPeakConfig),
     "phase": ("phase.yaml", PhaseConfig),
+    "cycles": ("cycles.yaml", CyclesConfig),
+    "baselines": ("baselines.yaml", BaselineConfig),
+    "model": ("model.yaml", ModelConfig),
+    "training": ("training.yaml", TrainingConfig),
+    "thresholds": ("thresholds.yaml", ThresholdConfig),
+    "evaluation": ("evaluation.yaml", EvaluationConfig),
 }
 
 

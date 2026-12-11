@@ -1,0 +1,9 @@
+# Architecture of the neural networks (Phase 5, steps 5.3 and 5.4, TD-41, TD-42). Fixed in advance, not tuned on validation data.
+# Dense autoencoder: for an input of d numbers every hidden layer is at most d wide and the latent size is at most d // 4 (at least 2).
+dense_hidden: [128, 64]   # encoder widths before the latent layer (the decoder mirrors them)
+dense_latent: 16
+# 1D Conv autoencoder (inputs A and C): strided convolutions over the ECG window, each halves the length.
+conv_channels: [16, 32, 64]
+conv_kernels: [7, 7, 5]   # odd, one per convolution
+conv_latent: 16
+conv_side_hidden: 16      # RR (and phase features with masks for the input C) pass through a small side branch

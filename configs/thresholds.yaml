@@ -1,0 +1,8 @@
+# Thresholds on the anomaly score (Phase 5, step 5.5, TD-43). Fixed in advance, not tuned on test data.
+# The score is the reconstruction error in the standardized space: 1.0 = the error of predicting the mean of the training cycles.
+fixed_value: 1.0          # fixed threshold
+percentile: 99.0          # statistical: percentile of the scores of the normal validation cycles
+std_factor: 3.0           # statistical: mean + std_factor * std of the same scores
+adaptive_cycles: 30       # adaptive (experimental, off by default in a live system, SRS 8.6): first cycles that calibrate a record
+adaptive_min_ratio: 0.5   # the record ratio is kept within these limits
+adaptive_max_ratio: 2.0

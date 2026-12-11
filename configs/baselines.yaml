@@ -1,0 +1,8 @@
+# Classical baselines without a neural network (Phase 5, step 5.2, TD-40).
+# Fixed in advance (usual defaults); not tuned on validation data.
+
+pca_variance: 0.95            # PCA keeps components explaining this share of the variance of the normal training cycles
+forest_trees: 200             # Isolation Forest: number of trees
+forest_samples: 256           # Isolation Forest: rows drawn for every tree
+rule_reference_s: 15.0        # rule baseline: reference RR = median RR of the cycles in the first seconds of the record
+rule_amplitude_window_s: 0.015   # rule baseline: R amplitude = largest |value| of the window within R +- this

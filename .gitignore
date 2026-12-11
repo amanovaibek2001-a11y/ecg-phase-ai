@@ -24,10 +24,19 @@ data/datasets/*
 # model weights and experiment outputs
 models/checkpoints/*
 models/production/*
+models/baselines/*
+models/autoencoders/*
 !models/checkpoints/.gitkeep
 !models/production/.gitkeep
+!models/baselines/.gitkeep
+!models/autoencoders/.gitkeep
 experiments/results/*
 experiments/logs/*
 !experiments/results/.gitkeep
 !experiments/logs/.gitkeep
-reports/
+
+# Phase 6: trained models, logs and plots are re-created by the scripts
+models/autoencoders/
+models/baselines/
+experiments/*.log
+reports/quality_plots/

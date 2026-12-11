@@ -1,0 +1,8 @@
+# Training of the neural networks (Phase 5, step 5.3, TD-41). Fixed in advance, not tuned on validation data.
+# Device and seed: system.yaml. Early stopping looks at the error on the clean normal cycles of the validation records.
+epochs: 200          # upper limit
+batch_size: 256
+learning_rate: 0.001 # Adam
+weight_decay: 0.0
+patience: 15         # epochs without improvement before the training stops
+min_delta: 0.0001    # smallest decrease of the validation error that counts as an improvement
