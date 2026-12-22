@@ -1,0 +1,336 @@
+{
+  "kind": "lstm_ae",
+  "input_variant": "c",
+  "phase_variant": "v1",
+  "window_n": 252,
+  "fs": 360.0,
+  "seed": 42,
+  "n_train": 43191,
+  "n_train_records": 22,
+  "train_records": [
+    "mitbih_100",
+    "mitbih_103",
+    "mitbih_106",
+    "mitbih_108",
+    "mitbih_112",
+    "mitbih_113",
+    "mitbih_114",
+    "mitbih_116",
+    "mitbih_117",
+    "mitbih_200",
+    "mitbih_205",
+    "mitbih_209",
+    "mitbih_210",
+    "mitbih_213",
+    "mitbih_219",
+    "mitbih_220",
+    "mitbih_221",
+    "mitbih_222",
+    "mitbih_228",
+    "mitbih_230",
+    "mitbih_231",
+    "mitbih_233"
+  ],
+  "params": {
+    "architecture": {
+      "k": 10,
+      "d": 268,
+      "embed": 64,
+      "hidden": 64,
+      "latent": 16
+    },
+    "n_parameters": 103324,
+    "training": {
+      "epochs": 200,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0,
+      "patience": 15,
+      "min_delta": 0.0001
+    },
+    "device": "cuda",
+    "epochs_run": 29,
+    "best_epoch": 14,
+    "best_val_loss": 0.1985647827386856,
+    "stopped_early": true,
+    "train_seconds": 20.08115459998953,
+    "n_val": 11570,
+    "context_k": 10,
+    "n_windows": 28989
+  },
+  "python": "3.11.9",
+  "context_k": 10,
+  "schema_version": 1,
+  "model_id": "mitbih_lstm_ae_k10_c_v1_s42",
+  "numpy": "2.4.6",
+  "input_layout": "ECG window + 7 phase features (NaN -> 0) + 7 masks + rr_prev, rr_next (s)",
+  "config_snapshot": {
+    "preprocessing": {
+      "highpass_hz": 0.5,
+      "highpass_order": 2,
+      "notch_enabled": true,
+      "notch_hz": 50.0,
+      "notch_q": 30.0,
+      "lowpass_hz": 40.0,
+      "lowpass_order": 4,
+      "normalization": "frozen",
+      "rolling_window_s": 10.0,
+      "rolling_hop_s": 1.0,
+      "quality_block_s": 1.0,
+      "quality_sub_window_s": 0.5,
+      "quality_flat_std_rel": 0.16,
+      "quality_flat_fraction_min": 1.0,
+      "quality_clip_run_s": 0.015,
+      "quality_hf_qrs_max": 0.05,
+      "quality_gap_fraction_max": 0.0
+    },
+    "rpeak": {
+      "band_low_hz": 5.0,
+      "band_high_hz": 15.0,
+      "band_order": 2,
+      "integration_window_s": 0.15,
+      "refractory_s": 0.2,
+      "t_wave_window_s": 0.36,
+      "t_slope_ratio": 0.5,
+      "learning_s": 2.0,
+      "threshold_factor": 0.3,
+      "searchback_factor": 1.66,
+      "localization_window_s": 0.3,
+      "localization": "energy",
+      "refine_window_s": 0.1,
+      "energy_smooth_s": 0.04,
+      "confirm_window_s": 0.0,
+      "rr_history": 8,
+      "buffer_s": 10.0,
+      "gap_max_s": 3.0
+    },
+    "phase": {
+      "hilbert_length": 201,
+      "window": "hamming",
+      "kaiser_beta": 8.0,
+      "mask_min_amplitude": 0.1,
+      "narrow_low_hz": 3.0,
+      "narrow_high_hz": 20.0,
+      "narrow_order": 2,
+      "qrs_half_window_s": 0.04,
+      "min_frequency_samples": 5
+    },
+    "cycles": {
+      "pre_s": 0.25,
+      "post_s": 0.45
+    },
+    "signal": {
+      "sampling_rate_hz": 360.0
+    }
+  },
+  "section_hashes": {
+    "preprocessing": "930b81c15e528602",
+    "rpeak": "85cf85f410a016c1",
+    "phase": "be09eb31e73dc384",
+    "cycles": "95ea3293eca8586b",
+    "signal": "ec8af65fdff6dc21"
+  },
+  "thresholds": null,
+  "saved_at": "2026-12-17T04:17:37.217773+00:00",
+  "branch": "mitbih",
+  "step": "6.9",
+  "torch": "2.15.0+cu134",
+  "model_config": {
+    "dense_hidden": [
+      128,
+      64
+    ],
+    "dense_latent": 16,
+    "conv_channels": [
+      16,
+      32,
+      64
+    ],
+    "conv_kernels": [
+      7,
+      7,
+      5
+    ],
+    "conv_latent": 16,
+    "conv_side_hidden": 16,
+    "lstm_embed": 64,
+    "lstm_hidden": 64,
+    "lstm_latent": 16
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.677732392957941,
+      "val_loss": 0.32095101475715637,
+      "seconds": 0.7544677999976557
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3438867415694765,
+      "val_loss": 0.3199511766433716,
+      "seconds": 0.7537419999862323
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2895102867540944,
+      "val_loss": 0.25561460852622986,
+      "seconds": 0.76131250000617
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.27369745232327036,
+      "val_loss": 0.23827765882015228,
+      "seconds": 0.7339212000078987
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.26563390875963516,
+      "val_loss": 0.23018261790275574,
+      "seconds": 0.732922299997881
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.26145648348666184,
+      "val_loss": 0.23029977083206177,
+      "seconds": 0.735326800000621
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2582704022430618,
+      "val_loss": 0.2249976098537445,
+      "seconds": 0.737204400007613
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.2564286657936835,
+      "val_loss": 0.22256910800933838,
+      "seconds": 0.7420962000032887
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.2543751036450732,
+      "val_loss": 0.22177518904209137,
+      "seconds": 0.7172095999994781
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.2526114758335013,
+      "val_loss": 0.21297740936279297,
+      "seconds": 0.7100371999986237
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.25147046432160713,
+      "val_loss": 0.21438725292682648,
+      "seconds": 0.736117300009937
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.2496459940115249,
+      "val_loss": 0.21142736077308655,
+      "seconds": 0.6699039999948582
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.24798118697634283,
+      "val_loss": 0.2053496539592743,
+      "seconds": 0.669627200011746
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.24661900653102284,
+      "val_loss": 0.1985647827386856,
+      "seconds": 0.6666349000006448
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.24590853024826048,
+      "val_loss": 0.20940905809402466,
+      "seconds": 0.6680429999978514
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.2434185473323218,
+      "val_loss": 0.2032768428325653,
+      "seconds": 0.6623932999937097
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.24136542384657134,
+      "val_loss": 0.19974513351917267,
+      "seconds": 0.6440669000003254
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.2394663156191245,
+      "val_loss": 0.20228537917137146,
+      "seconds": 0.630524799998966
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.2370405335668993,
+      "val_loss": 0.19904783368110657,
+      "seconds": 0.639394199999515
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.23449003683950767,
+      "val_loss": 0.20703408122062683,
+      "seconds": 0.6485634999989998
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.23270475082368017,
+      "val_loss": 0.20558087527751923,
+      "seconds": 0.6696255000133533
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.22687921449046008,
+      "val_loss": 0.2106805294752121,
+      "seconds": 0.6625626000022748
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.2240340987693248,
+      "val_loss": 0.2147669494152069,
+      "seconds": 0.6793520999926841
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.2196688763865392,
+      "val_loss": 0.2214708775281906,
+      "seconds": 0.6727017999946838
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.2176166421838305,
+      "val_loss": 0.2099725902080536,
+      "seconds": 0.62699989999237
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.2149857493420921,
+      "val_loss": 0.21657399833202362,
+      "seconds": 0.6492526999936672
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.213289245055837,
+      "val_loss": 0.2084590196609497,
+      "seconds": 0.6311285999981919
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.21069273349487413,
+      "val_loss": 0.21740201115608215,
+      "seconds": 0.708905199993751
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.20935084874876955,
+      "val_loss": 0.2120489776134491,
+      "seconds": 0.7485727000021143
+    }
+  ]
+}

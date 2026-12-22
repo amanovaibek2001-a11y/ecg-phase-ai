@@ -7,3 +7,7 @@ conv_channels: [16, 32, 64]
 conv_kernels: [7, 7, 5]   # odd, one per convolution
 conv_latent: 16
 conv_side_hidden: 16      # RR (and phase features with masks for the input C) pass through a small side branch
+# Autoencoders of a sequence of K cycles (step 6.9, TD-55): LSTM over the cycles; K is an experiment parameter, not a configuration value.
+lstm_embed: 64            # LSTM autoencoder: embedding of one cycle before the LSTM
+lstm_hidden: 64           # hidden size of the LSTM layers (LSTM and CNN-LSTM)
+lstm_latent: 16           # latent layer that summarizes the whole sequence

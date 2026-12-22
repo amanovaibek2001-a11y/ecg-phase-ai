@@ -80,11 +80,16 @@ class ConvNet(nn.Module):
                 dec.append(nn.ReLU())
         self.deconv = nn.Sequential(*dec)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def encode(self, x: torch.Tensor) -> torch.Tensor:
         window, side = x[:, :self.window_n].unsqueeze(1), x[:, self.window_n:]
-        z = self.to_latent(torch.cat([self.conv(window).flatten(1), self.side_enc(side)], dim=1))
-        d = self.from_latent(z).view(len(x), self.last_channels, self.last_length)
+        return self.to_latent(torch.cat([self.conv(window).flatten(1), self.side_enc(side)], dim=1))
+
+    def decode(self, z: torch.Tensor) -> torch.Tensor:
+        d = self.from_latent(z).view(len(z), self.last_channels, self.last_length)
         return torch.cat([self.deconv(d).squeeze(1), self.side_dec(z)], dim=1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.decode(self.encode(x))
 
 
 class _NeuralAutoencoder(AnomalyModel):
@@ -137,6 +142,10 @@ class _NeuralAutoencoder(AnomalyModel):
         z = self.standardizer.transform(design_matrix(cs, rows, self.input_variant, self.phase_variant))
         return reconstruction_errors(self.net, torch.as_tensor(z, dtype=torch.float32)).numpy().astype(np.float64)
 
+    def extra_blob(self) -> dict:
+        """Additional entries of the saved file (the sequence autoencoders store their context length)."""
+        return {}
+
     def params(self) -> dict:
         r = self.result
         return {"architecture": self.architecture, "n_parameters": int(sum(p.numel() for p in self.net.parameters())) if self.net else None,
@@ -187,7 +196,7 @@ def save_autoencoder(stem, model: _NeuralAutoencoder, *, config: AppConfig, extr
     torch.save({"kind": model.kind, "state_dict": model.net.state_dict(), "architecture": model.architecture,
                 "mean": torch.as_tensor(model.standardizer.mean), "scale": torch.as_tensor(model.standardizer.scale),
                 "input_variant": model.input_variant, "phase_variant": model.phase_variant, "window_n": model.window_n, "fs": model.fs,
-                "seed": model.seed, "torch": str(torch.__version__)}, stem.with_suffix(".pt"))
+                "seed": model.seed, "torch": str(torch.__version__), **model.extra_blob()}, stem.with_suffix(".pt"))
     stem.with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     return stem.with_suffix(".pt")
 
@@ -200,14 +209,21 @@ def load_autoencoder(stem, model_config: ModelConfig, training_config: TrainingC
         meta = json.loads(stem.with_suffix(".json").read_text(encoding="utf-8"))
     except (OSError, ValueError, RuntimeError) as exc:
         raise ModelError(f"cannot read the model {stem}: {exc}") from exc
-    kinds = {"dense_ae": DenseAutoencoder, "conv_ae": ConvAutoencoder}
+    from .sequence import SEQUENCE_KINDS, build_sequence_net  # the sequence models (step 6.9) import this module
+
+    kinds = {"dense_ae": DenseAutoencoder, "conv_ae": ConvAutoencoder, **SEQUENCE_KINDS}
     if blob.get("kind") not in kinds:
         raise ModelError(f"{stem.with_suffix('.pt')} is not an autoencoder of this project")
     if str(blob.get("torch", "")).split(".")[0] != torch.__version__.split(".")[0]:
         raise ModelError(f"the model was saved with PyTorch {blob.get('torch')}, this is {torch.__version__}: train it again")
     arch = blob["architecture"]
-    model = kinds[blob["kind"]](model_config, training_config, blob["input_variant"], blob["phase_variant"], seed=blob["seed"])
-    model.net = build_conv(arch) if blob["kind"] == "conv_ae" else DenseNet(arch["n_inputs"], list(arch["hidden"]), arch["latent"])
+    sequence = blob["kind"] in SEQUENCE_KINDS
+    model = kinds[blob["kind"]](model_config, training_config, blob["input_variant"], blob["phase_variant"], seed=blob["seed"],
+                                **({"context_k": int(blob["context_k"])} if sequence else {}))
+    if sequence:
+        model.net = build_sequence_net(blob["kind"], arch)
+    else:
+        model.net = build_conv(arch) if blob["kind"] == "conv_ae" else DenseNet(arch["n_inputs"], list(arch["hidden"]), arch["latent"])
     model.net.load_state_dict(blob["state_dict"])
     model.net.eval()
     model.architecture = arch

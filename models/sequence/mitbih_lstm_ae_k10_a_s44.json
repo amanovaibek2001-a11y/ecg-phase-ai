@@ -1,0 +1,336 @@
+{
+  "kind": "lstm_ae",
+  "input_variant": "a",
+  "phase_variant": null,
+  "window_n": 252,
+  "fs": 360.0,
+  "seed": 44,
+  "n_train": 43191,
+  "n_train_records": 22,
+  "train_records": [
+    "mitbih_100",
+    "mitbih_103",
+    "mitbih_106",
+    "mitbih_108",
+    "mitbih_112",
+    "mitbih_113",
+    "mitbih_114",
+    "mitbih_116",
+    "mitbih_117",
+    "mitbih_200",
+    "mitbih_205",
+    "mitbih_209",
+    "mitbih_210",
+    "mitbih_213",
+    "mitbih_219",
+    "mitbih_220",
+    "mitbih_221",
+    "mitbih_222",
+    "mitbih_228",
+    "mitbih_230",
+    "mitbih_231",
+    "mitbih_233"
+  ],
+  "params": {
+    "architecture": {
+      "k": 10,
+      "d": 254,
+      "embed": 64,
+      "hidden": 64,
+      "latent": 16
+    },
+    "n_parameters": 101518,
+    "training": {
+      "epochs": 200,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0,
+      "patience": 15,
+      "min_delta": 0.0001
+    },
+    "device": "cuda",
+    "epochs_run": 29,
+    "best_epoch": 14,
+    "best_val_loss": 0.19463691115379333,
+    "stopped_early": true,
+    "train_seconds": 20.332882600006997,
+    "n_val": 11570,
+    "context_k": 10,
+    "n_windows": 28989
+  },
+  "python": "3.11.9",
+  "context_k": 10,
+  "schema_version": 1,
+  "model_id": "mitbih_lstm_ae_k10_a_s44",
+  "numpy": "2.4.6",
+  "input_layout": "ECG window (window_n samples, divided by the reference R height) + rr_prev, rr_next (s)",
+  "config_snapshot": {
+    "preprocessing": {
+      "highpass_hz": 0.5,
+      "highpass_order": 2,
+      "notch_enabled": true,
+      "notch_hz": 50.0,
+      "notch_q": 30.0,
+      "lowpass_hz": 40.0,
+      "lowpass_order": 4,
+      "normalization": "frozen",
+      "rolling_window_s": 10.0,
+      "rolling_hop_s": 1.0,
+      "quality_block_s": 1.0,
+      "quality_sub_window_s": 0.5,
+      "quality_flat_std_rel": 0.16,
+      "quality_flat_fraction_min": 1.0,
+      "quality_clip_run_s": 0.015,
+      "quality_hf_qrs_max": 0.05,
+      "quality_gap_fraction_max": 0.0
+    },
+    "rpeak": {
+      "band_low_hz": 5.0,
+      "band_high_hz": 15.0,
+      "band_order": 2,
+      "integration_window_s": 0.15,
+      "refractory_s": 0.2,
+      "t_wave_window_s": 0.36,
+      "t_slope_ratio": 0.5,
+      "learning_s": 2.0,
+      "threshold_factor": 0.3,
+      "searchback_factor": 1.66,
+      "localization_window_s": 0.3,
+      "localization": "energy",
+      "refine_window_s": 0.1,
+      "energy_smooth_s": 0.04,
+      "confirm_window_s": 0.0,
+      "rr_history": 8,
+      "buffer_s": 10.0,
+      "gap_max_s": 3.0
+    },
+    "phase": {
+      "hilbert_length": 201,
+      "window": "hamming",
+      "kaiser_beta": 8.0,
+      "mask_min_amplitude": 0.1,
+      "narrow_low_hz": 3.0,
+      "narrow_high_hz": 20.0,
+      "narrow_order": 2,
+      "qrs_half_window_s": 0.04,
+      "min_frequency_samples": 5
+    },
+    "cycles": {
+      "pre_s": 0.25,
+      "post_s": 0.45
+    },
+    "signal": {
+      "sampling_rate_hz": 360.0
+    }
+  },
+  "section_hashes": {
+    "preprocessing": "930b81c15e528602",
+    "rpeak": "85cf85f410a016c1",
+    "phase": "be09eb31e73dc384",
+    "cycles": "95ea3293eca8586b",
+    "signal": "ec8af65fdff6dc21"
+  },
+  "thresholds": null,
+  "saved_at": "2026-12-17T04:17:15.931718+00:00",
+  "branch": "mitbih",
+  "step": "6.9",
+  "torch": "2.15.0+cu134",
+  "model_config": {
+    "dense_hidden": [
+      128,
+      64
+    ],
+    "dense_latent": 16,
+    "conv_channels": [
+      16,
+      32,
+      64
+    ],
+    "conv_kernels": [
+      7,
+      7,
+      5
+    ],
+    "conv_latent": 16,
+    "conv_side_hidden": 16,
+    "lstm_embed": 64,
+    "lstm_hidden": 64,
+    "lstm_latent": 16
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6798348615528851,
+      "val_loss": 0.3279045820236206,
+      "seconds": 0.7507385000062641
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3486067991837524,
+      "val_loss": 0.305585652589798,
+      "seconds": 0.735747500002617
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2933890439477168,
+      "val_loss": 0.2766915559768677,
+      "seconds": 0.7123056999989785
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.27851349730663366,
+      "val_loss": 0.26561179757118225,
+      "seconds": 0.724851499995566
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.2706776587274882,
+      "val_loss": 0.25402191281318665,
+      "seconds": 0.7306777000048896
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.26575163829741555,
+      "val_loss": 0.24543704092502594,
+      "seconds": 0.724571200000355
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2624309919976288,
+      "val_loss": 0.22832094132900238,
+      "seconds": 0.6747665000002598
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.2603181944681664,
+      "val_loss": 0.223397895693779,
+      "seconds": 0.6525608000083594
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.25843799310586035,
+      "val_loss": 0.2188110202550888,
+      "seconds": 0.6569595000037225
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.2572003110419261,
+      "val_loss": 0.2126331925392151,
+      "seconds": 0.6680015000019921
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.2560000838888876,
+      "val_loss": 0.20748960971832275,
+      "seconds": 0.6502407999942079
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.25407460951320693,
+      "val_loss": 0.2046249508857727,
+      "seconds": 0.666238500009058
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.25307630685539195,
+      "val_loss": 0.1968081146478653,
+      "seconds": 0.6663822000118671
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.25055055940232224,
+      "val_loss": 0.19463691115379333,
+      "seconds": 0.6723903999954928
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.24958457801286824,
+      "val_loss": 0.19519585371017456,
+      "seconds": 0.6768942000053357
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.24736813452093379,
+      "val_loss": 0.1965727061033249,
+      "seconds": 0.6509468000003835
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.2452508926837778,
+      "val_loss": 0.20446762442588806,
+      "seconds": 0.6586271999985911
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.24282429535005523,
+      "val_loss": 0.1993005871772766,
+      "seconds": 0.6501178000034997
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.2411708828523031,
+      "val_loss": 0.19838717579841614,
+      "seconds": 0.6778875000018161
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.23770728928654047,
+      "val_loss": 0.20278248190879822,
+      "seconds": 0.6800386999966577
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.23311446685502174,
+      "val_loss": 0.2006188929080963,
+      "seconds": 0.6883670000097482
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.22949526672891454,
+      "val_loss": 0.19543035328388214,
+      "seconds": 0.6799733999941964
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.22835771404542157,
+      "val_loss": 0.19516125321388245,
+      "seconds": 0.7155050000001211
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.22307530351253266,
+      "val_loss": 0.19601668417453766,
+      "seconds": 0.7531470999965677
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.21960460275957502,
+      "val_loss": 0.2040625661611557,
+      "seconds": 0.7616377999947872
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.21877709818236302,
+      "val_loss": 0.19653792679309845,
+      "seconds": 0.7577389999933075
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.21504132990333102,
+      "val_loss": 0.20193436741828918,
+      "seconds": 0.768398200001684
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.21407297429663336,
+      "val_loss": 0.19461366534233093,
+      "seconds": 0.7473170000012033
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.212649341226097,
+      "val_loss": 0.19852356612682343,
+      "seconds": 0.7595852999947965
+    }
+  ]
+}

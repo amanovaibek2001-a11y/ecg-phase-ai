@@ -695,6 +695,9 @@ class ModelConfig:
     conv_kernels: list = field(default_factory=lambda: [7, 7, 5])  # odd kernel sizes, one per convolution
     conv_latent: int = 16
     conv_side_hidden: int = 16  # width of the side branch (RR, phase features, masks)
+    lstm_embed: int = 64  # LSTM autoencoder (step 6.9, TD-55): width of the embedding of one cycle before the LSTM
+    lstm_hidden: int = 64  # hidden size of the LSTM layers (both autoencoders with a sequence of cycles)
+    lstm_latent: int = 16  # size of the latent layer that summarizes the whole sequence of K cycles
 
     def __post_init__(self) -> None:
         if not isinstance(self.dense_hidden, (list, tuple)) or not 1 <= len(self.dense_hidden) <= 6:
@@ -718,6 +721,9 @@ class ModelConfig:
                 raise ConfigError(f"'conv_kernels' must be odd numbers, got {list(self.conv_kernels)}")
         _check_int("conv_latent", self.conv_latent, minimum=2)
         _check_int("conv_side_hidden", self.conv_side_hidden, minimum=2)
+        _check_int("lstm_embed", self.lstm_embed, minimum=2)
+        _check_int("lstm_hidden", self.lstm_hidden, minimum=2)
+        _check_int("lstm_latent", self.lstm_latent, minimum=2)
 
 
 @dataclass(frozen=True)
