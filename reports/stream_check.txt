@@ -1,0 +1,35 @@
+== Streaming against offline: 10 validation records (test split not opened); model models/autoencoders/mitbih_dense_ae_a_s42; chunks [50.0, 37.0, 20.0] ms; 253 s
+   criteria: the same cycles scored, the same moment each cycle is known, scores equal (relative 0.0001); warm-up 15 s before the first score
+   record 101 chunk 50 ms: offline 1866 / stream 1866 cycles, missing 0, extra 0, max abs diff 8.34e-07, max rel diff 1.59e-06, known_at equal True: OK
+   record 101 chunk 37 ms: offline 1866 / stream 1866 cycles, missing 0, extra 0, max abs diff 8.34e-07, max rel diff 1.59e-06, known_at equal True: OK
+   record 101 chunk 20 ms: offline 1866 / stream 1866 cycles, missing 0, extra 0, max abs diff 8.34e-07, max rel diff 1.59e-06, known_at equal True: OK
+   record 109 chunk 50 ms: offline 2526 / stream 2526 cycles, missing 0, extra 0, max abs diff 1.55e-06, max rel diff 1.83e-06, known_at equal True: OK
+   record 109 chunk 37 ms: offline 2526 / stream 2526 cycles, missing 0, extra 0, max abs diff 1.55e-06, max rel diff 1.83e-06, known_at equal True: OK
+   record 109 chunk 20 ms: offline 2526 / stream 2526 cycles, missing 0, extra 0, max abs diff 1.55e-06, max rel diff 1.83e-06, known_at equal True: OK
+   record 118 chunk 50 ms: offline 2276 / stream 2276 cycles, missing 0, extra 0, max abs diff 1.19e-06, max rel diff 1.69e-06, known_at equal True: OK
+   record 118 chunk 37 ms: offline 2276 / stream 2276 cycles, missing 0, extra 0, max abs diff 1.19e-06, max rel diff 1.69e-06, known_at equal True: OK
+   record 118 chunk 20 ms: offline 2276 / stream 2276 cycles, missing 0, extra 0, max abs diff 1.19e-06, max rel diff 1.69e-06, known_at equal True: OK
+   record 119 chunk 50 ms: offline 1985 / stream 1985 cycles, missing 0, extra 0, max abs diff 8.94e-07, max rel diff 1.81e-06, known_at equal True: OK
+   record 119 chunk 37 ms: offline 1985 / stream 1985 cycles, missing 0, extra 0, max abs diff 8.94e-07, max rel diff 1.81e-06, known_at equal True: OK
+   record 119 chunk 20 ms: offline 1985 / stream 1985 cycles, missing 0, extra 0, max abs diff 8.94e-07, max rel diff 1.81e-06, known_at equal True: OK
+   record 121 chunk 50 ms: offline 1860 / stream 1860 cycles, missing 0, extra 0, max abs diff 2.09e-07, max rel diff 1.93e-06, known_at equal True: OK
+   record 121 chunk 37 ms: offline 1860 / stream 1860 cycles, missing 0, extra 0, max abs diff 2.09e-07, max rel diff 1.93e-06, known_at equal True: OK
+   record 121 chunk 20 ms: offline 1860 / stream 1860 cycles, missing 0, extra 0, max abs diff 2.09e-07, max rel diff 1.93e-06, known_at equal True: OK
+   record 123 chunk 50 ms: offline 1513 / stream 1513 cycles, missing 0, extra 0, max abs diff 5.22e-08, max rel diff 1.39e-06, known_at equal True: OK
+   record 123 chunk 37 ms: offline 1513 / stream 1513 cycles, missing 0, extra 0, max abs diff 5.22e-08, max rel diff 1.39e-06, known_at equal True: OK
+   record 123 chunk 20 ms: offline 1513 / stream 1513 cycles, missing 0, extra 0, max abs diff 5.22e-08, max rel diff 1.39e-06, known_at equal True: OK
+   record 202 chunk 50 ms: offline 2128 / stream 2128 cycles, missing 0, extra 0, max abs diff 4.17e-07, max rel diff 3.45e-06, known_at equal True: OK
+   record 202 chunk 37 ms: offline 2128 / stream 2128 cycles, missing 0, extra 0, max abs diff 4.17e-07, max rel diff 3.45e-06, known_at equal True: OK
+   record 202 chunk 20 ms: offline 2128 / stream 2128 cycles, missing 0, extra 0, max abs diff 4.17e-07, max rel diff 3.45e-06, known_at equal True: OK
+   record 212 chunk 50 ms: offline 2746 / stream 2746 cycles, missing 0, extra 0, max abs diff 1.94e-07, max rel diff 1.74e-06, known_at equal True: OK
+   record 212 chunk 37 ms: offline 2746 / stream 2746 cycles, missing 0, extra 0, max abs diff 1.94e-07, max rel diff 1.74e-06, known_at equal True: OK
+   record 212 chunk 20 ms: offline 2746 / stream 2746 cycles, missing 0, extra 0, max abs diff 1.94e-07, max rel diff 1.74e-06, known_at equal True: OK
+   record 223 chunk 50 ms: offline 2594 / stream 2594 cycles, missing 0, extra 0, max abs diff 1.79e-07, max rel diff 4.17e-06, known_at equal True: OK
+   record 223 chunk 37 ms: offline 2594 / stream 2594 cycles, missing 0, extra 0, max abs diff 1.79e-07, max rel diff 4.17e-06, known_at equal True: OK
+   record 223 chunk 20 ms: offline 2594 / stream 2594 cycles, missing 0, extra 0, max abs diff 1.79e-07, max rel diff 4.17e-06, known_at equal True: OK
+   record 234 chunk 50 ms: offline 2750 / stream 2750 cycles, missing 0, extra 0, max abs diff 1.56e-07, max rel diff 3.71e-06, known_at equal True: OK
+   record 234 chunk 37 ms: offline 2750 / stream 2750 cycles, missing 0, extra 0, max abs diff 1.56e-07, max rel diff 3.71e-06, known_at equal True: OK
+   record 234 chunk 20 ms: offline 2750 / stream 2750 cycles, missing 0, extra 0, max abs diff 1.56e-07, max rel diff 3.71e-06, known_at equal True: OK
+
+processing time (one machine, 4 processes in parallel, a basis for Exp. 7, not a latency): 815 s of work for 54167 s of signal (0.015 s per second of signal); the slowest single feed call 64 ms (the warm-up call is the slowest by construction)
+result: streaming equals offline in all 30 runs

@@ -9,6 +9,7 @@ Variants (all on the same evaluated cycles: the calibration cycles are removed f
   T1  the same model, threshold mean+3sd of the first N clean normal cycles of the record (label-free calibration);
   T2  T1 and the mean of the model's input standardizer replaced by the mean of those N cycles (recentring), scores computed again;
   R1  reference: the model trained on MIT-BIH train, threshold as in T1 (what the same calibration gives without the domain gap).
+Step 6.5b: --n-cal 30 60 120 --n-center 10 (--no-compare --no-reference) asks how long the calibration must be for the threshold (TD-50).
 The comparisons T2-T1, T1-R1, T2-R1 use the paired bootstrap over records, one per seed, and the rule of TD-47/TD-49 ("gain shown", "loss shown", otherwise
 "not shown", which is not "no difference"). A variant is "admitted" if the median over models and seeds of the share of normal cycles flagged is at most
 `selection_fpr_cap` (as in TD-48). Results go to --out (results.json, summary.csv, comparisons.csv); progress to stderr. Nothing here tunes anything.
@@ -86,13 +87,13 @@ def point(evals, th, method, config):
     return row
 
 
-def run_model(src, ind, cs_list, t0, n_cal, config):
+def run_model(src, ind, cs_list, t0, n_cal, n_center, config):
     """Variants of one source model (and its in-domain reference) for one calibration size: evaluated records, thresholds, skipped records."""
     ev = {v: [] for v in VARIANTS}
     th = {v: {} for v in VARIANTS}
     skipped = []
     for cs in cs_list:
-        ps, pi = calibrated_pair(src, cs, n_cal), calibrated_pair(ind, cs, n_cal)
+        ps, pi = calibrated_pair(src, cs, n_cal, n_center), calibrated_pair(ind, cs, n_cal, n_center)
         if ps is None or pi is None:
             skipped.append(cs.record_id)
             continue
@@ -111,7 +112,7 @@ def run_model(src, ind, cs_list, t0, n_cal, config):
 
 def run(args, config, mit_val, syn_val):
     results = {}
-    for family in (*NN, *REFERENCE):
+    for family in (*NN, *(() if args.no_reference else REFERENCE)):
         for inp in INPUTS:
             for n_cal in args.n_cal:
                 results[(family, inp, n_cal)] = {"seeds": {}, "skipped": set(), "comparisons": {}}
@@ -124,13 +125,13 @@ def run(args, config, mit_val, syn_val):
                 syn_recs = [r for r in (score_record(src, cs) for cs in syn_val) if r is not None]
                 t0 = method_threshold("mean+3sd", syn_recs, config.thresholds)
                 for n_cal in args.n_cal:
-                    ev, th, skipped = run_model(src, ind, mit_val, t0, n_cal, config)
+                    ev, th, skipped = run_model(src, ind, mit_val, t0, n_cal, args.n_center, config)
                     cell = results[(family, inp, n_cal)]
                     cell["skipped"].update(skipped)
                     if not ev["T1"]:
                         continue
                     cell["seeds"][seed] = {"variants": {v: point(ev[v], th[v], v, config) for v in VARIANTS}, "t0": t0}
-                    if family in NN:
+                    if family in NN and not args.no_compare:
                         rows = {}
                         for i, (x, y) in enumerate(COMPARISONS):
                             try:
@@ -167,10 +168,10 @@ def summarize(results, config):
     return out
 
 
-def print_summary(summary, config):
+def print_summary(summary, config, center=None):
     cap = config.evaluation.selection_fpr_cap
     for n_cal in sorted({k[2] for k in summary}):
-        print(f"== calibration of {n_cal} cycles per record; MIT-BIH val; admitted = median share of normal cycles flagged <= {cap}")
+        print(f"== calibration of {n_cal} cycles per record{'' if center is None else f' (centre from the first {center})'}; MIT-BIH val; admitted = median share of normal cycles flagged <= {cap}")
         print(f"   {'model':<16} {'var':<4} {'AUC':>6} {'PR-AUC':>7} {'FPR':>6} {'recall':>7} {'F1':>6} {'event sens.':>12} {'false alarms/h':>15} {'thr. sd':>8}  admitted")
         for (family, inp, n), s in summary.items():
             if n != n_cal:
@@ -197,7 +198,7 @@ def write_outputs(out_dir, results, summary, config, args):
     for (family, inp, n_cal), cell in results.items():
         dump.append({"family": family, "input": inp, "n_cal": n_cal, "skipped_records": sorted(cell["skipped"]),
                      "seeds": {str(k): v for k, v in cell["seeds"].items()}, "comparisons": {str(k): v for k, v in cell["comparisons"].items()}})
-    meta = {"step": "6.5", "split": "mitbih val", "bootstrap_n": config.evaluation.bootstrap_n, "n_cal": args.n_cal, "seeds": args.seeds,
+    meta = {"step": "6.5", "split": "mitbih val", "bootstrap_n": config.evaluation.bootstrap_n, "n_cal": args.n_cal, "n_center": args.n_center, "compare": not args.no_compare, "seeds": args.seeds,
             "rule": {"fpr_cap": config.evaluation.selection_fpr_cap, "seed_agreement": config.evaluation.seed_agreement}}
     (out_dir / "results.json").write_text(json.dumps(clean({**meta, "cells": dump, "summary": [{"family": k[0], "input": k[1], "n_cal": k[2], **v} for k, v in summary.items()]}), indent=1, ensure_ascii=False), encoding="utf-8")
     with (out_dir / "summary.csv").open("w", newline="", encoding="utf-8") as f:
@@ -224,6 +225,9 @@ def main() -> int:
     parser.add_argument("--autoencoders", default="models/autoencoders")
     parser.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44, 45, 46])
     parser.add_argument("--n-cal", nargs="+", type=int, default=[5, 10], help="numbers of calibration cycles to try")
+    parser.add_argument("--n-center", type=int, default=None, help="cycles for the recentring (the first ones of the calibration cycles; default: all of them). With --n-cal 30 60 120 --n-center 10 the centre comes from 10 cycles and the threshold from 30-120 (step 6.5b)")
+    parser.add_argument("--no-compare", action="store_true", help="skip the paired bootstrap comparisons (the operating points and the AUC values are still given): minutes instead of an hour")
+    parser.add_argument("--no-reference", action="store_true", help="leave out PCA and Isolation Forest")
     parser.add_argument("--bootstrap-n", type=int, default=None, help="resamples for the intervals (default: configs/evaluation.yaml)")
     parser.add_argument("--out", default="experiments/transfer")
     args = parser.parse_args()
@@ -233,6 +237,8 @@ def main() -> int:
             config = replace(config, evaluation=replace(config.evaluation, bootstrap_n=args.bootstrap_n))
         if min(args.n_cal) < 3:
             raise EvaluationError("a calibration needs at least 3 cycles")
+        if args.n_center is not None and not 1 <= args.n_center <= min(args.n_cal):
+            raise EvaluationError("--n-center must be between 1 and the smallest --n-cal")
         mit = load_protocol(args.protocol)["splits"]
         mit_val = load_sets(args.cycles, [f"mitbih_{r}" for r in mit["val"]])  # the test records are never read here
         syn_val = load_sets(args.cycles, load_splits(args.synthetic)["val"])
@@ -240,7 +246,7 @@ def main() -> int:
         summary = summarize(results, config)
         if not summary:
             raise ModelError("no pair of models (synthetic and mitbih) found: train them with train_autoencoder.py --seeds first")
-        print_summary(summary, config)
+        print_summary(summary, config, args.n_center)
         write_outputs(Path(args.out), results, summary, config, args)
         print(f"written: {Path(args.out) / 'results.json'}, summary.csv, comparisons.csv")
     except (ConfigError, DatasetError, ModelError, EvaluationError, OSError, KeyError) as exc:

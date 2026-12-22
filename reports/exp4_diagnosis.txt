@@ -1,0 +1,70 @@
+== Diagnosis of Exp. 4 on MIT-BIH validation records (test split not opened); 3 seeds; 169 s
+   a variant recovers K = 1 if its mean ROC-AUC >= K=1 mean - 0.01 (rule fixed before the run); no intervals, no verdicts of TD-47
+-- lstm_ae a: K = 1 reference ROC-AUC 0.985, PR-AUC 0.983 (the same cycles)
+   K = 5   score|label            ROC-AUC (range)        PR-AUC   cycles  recovers K=1
+            mean |last              0.920 (0.919-0.920)   0.812    22089  no
+            last |last              0.970 (0.964-0.976)   0.942    22089  no
+            max  |last              0.885 (0.885-0.885)   0.714    22089  no
+            mean |any               0.967 (0.966-0.968)   0.965    21894  no
+            max  |any               0.954 (0.953-0.956)   0.940    21894  no
+            last |any               0.944 (0.936-0.952)   0.935    21894  no
+            normal last cycles with a pathological cycle among the previous K-1: 12.5 % of the normal cycles; mean score 1.478 against 0.181 (other normal) and 2.163 (pathology)
+   K = 10   score|label            ROC-AUC (range)        PR-AUC   cycles  recovers K=1
+            mean |last              0.914 (0.912-0.916)   0.828    22089  no
+            last |last              0.969 (0.966-0.970)   0.945    22089  no
+            max  |last              0.849 (0.848-0.850)   0.673    22089  no
+            mean |any               0.953 (0.948-0.960)   0.960    21689  no
+            max  |any               0.936 (0.931-0.943)   0.930    21689  no
+            last |any               0.909 (0.894-0.930)   0.915    21689  no
+            normal last cycles with a pathological cycle among the previous K-1: 17.8 % of the normal cycles; mean score 1.276 against 0.217 (other normal) and 2.491 (pathology)
+-- cnn_lstm_ae a: K = 1 reference ROC-AUC 0.986, PR-AUC 0.981 (the same cycles)
+   K = 5   score|label            ROC-AUC (range)        PR-AUC   cycles  recovers K=1
+            mean |last              0.931 (0.922-0.936)   0.836    22089  no
+            last |last              0.969 (0.968-0.972)   0.945    22089  no
+            max  |last              0.894 (0.887-0.898)   0.720    22089  no
+            mean |any               0.965 (0.963-0.966)   0.966    21894  no
+            max  |any               0.958 (0.956-0.960)   0.950    21894  no
+            last |any               0.950 (0.946-0.956)   0.947    21894  no
+            normal last cycles with a pathological cycle among the previous K-1: 12.5 % of the normal cycles; mean score 1.279 against 0.185 (other normal) and 1.914 (pathology)
+   K = 10   score|label            ROC-AUC (range)        PR-AUC   cycles  recovers K=1
+            mean |last              0.910 (0.898-0.922)   0.820    22089  no
+            last |last              0.960 (0.945-0.969)   0.930    22089  no
+            max  |last              0.845 (0.840-0.851)   0.675    22089  no
+            mean |any               0.947 (0.936-0.957)   0.953    21689  no
+            max  |any               0.930 (0.921-0.940)   0.923    21689  no
+            last |any               0.906 (0.896-0.922)   0.912    21689  no
+            normal last cycles with a pathological cycle among the previous K-1: 17.8 % of the normal cycles; mean score 1.210 against 0.243 (other normal) and 2.236 (pathology)
+-- lstm_ae c_v1: K = 1 reference ROC-AUC 0.985, PR-AUC 0.981 (the same cycles)
+   K = 5   score|label            ROC-AUC (range)        PR-AUC   cycles  recovers K=1
+            mean |last              0.921 (0.920-0.923)   0.819    22089  no
+            last |last              0.970 (0.965-0.973)   0.941    22089  no
+            max  |last              0.886 (0.885-0.887)   0.711    22089  no
+            mean |any               0.966 (0.964-0.967)   0.964    21894  no
+            max  |any               0.954 (0.954-0.956)   0.941    21894  no
+            last |any               0.946 (0.945-0.949)   0.939    21894  no
+            normal last cycles with a pathological cycle among the previous K-1: 12.5 % of the normal cycles; mean score 1.444 against 0.197 (other normal) and 2.167 (pathology)
+   K = 10   score|label            ROC-AUC (range)        PR-AUC   cycles  recovers K=1
+            mean |last              0.917 (0.915-0.919)   0.836    22089  no
+            last |last              0.970 (0.969-0.972)   0.948    22089  no
+            max  |last              0.854 (0.844-0.863)   0.691    22089  no
+            mean |any               0.951 (0.950-0.953)   0.960    21689  no
+            max  |any               0.937 (0.934-0.940)   0.934    21689  no
+            last |any               0.898 (0.886-0.908)   0.910    21689  no
+            normal last cycles with a pathological cycle among the previous K-1: 17.8 % of the normal cycles; mean score 1.244 against 0.236 (other normal) and 2.552 (pathology)
+-- cnn_lstm_ae c_v1: K = 1 reference ROC-AUC 0.984, PR-AUC 0.982 (the same cycles)
+   K = 5   score|label            ROC-AUC (range)        PR-AUC   cycles  recovers K=1
+            mean |last              0.926 (0.922-0.929)   0.831    22089  no
+            last |last              0.969 (0.967-0.971)   0.945    22089  no
+            max  |last              0.891 (0.888-0.895)   0.715    22089  no
+            mean |any               0.964 (0.963-0.965)   0.965    21894  no
+            max  |any               0.956 (0.955-0.957)   0.947    21894  no
+            last |any               0.947 (0.941-0.950)   0.943    21894  no
+            normal last cycles with a pathological cycle among the previous K-1: 12.5 % of the normal cycles; mean score 1.367 against 0.204 (other normal) and 1.945 (pathology)
+   K = 10   score|label            ROC-AUC (range)        PR-AUC   cycles  recovers K=1
+            mean |last              0.914 (0.913-0.915)   0.834    22089  no
+            last |last              0.962 (0.960-0.965)   0.934    22089  no
+            max  |last              0.851 (0.847-0.855)   0.701    22089  no
+            mean |any               0.945 (0.942-0.950)   0.955    21689  no
+            max  |any               0.931 (0.928-0.932)   0.927    21689  no
+            last |any               0.893 (0.879-0.904)   0.903    21689  no
+            normal last cycles with a pathological cycle among the previous K-1: 17.8 % of the normal cycles; mean score 1.263 against 0.295 (other normal) and 2.531 (pathology)

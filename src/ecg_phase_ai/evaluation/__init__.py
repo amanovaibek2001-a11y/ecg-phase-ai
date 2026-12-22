@@ -16,6 +16,13 @@ from .events import (
 )
 from .experiments import ScoredRecord, align, compare_pair, score_record, seed_verdict, spread
 from .threshold_selection import ALL_METHODS, LABEL_FREE, evaluate_held_out, held_out_thresholds, method_threshold, operating_point, select_method
+from .beat_types import NAMES as BEAT_NAMES
+from .beat_types import beat_type_rows, beat_verdict
+from .sequence import k_useful, keep_of, restrict, score_windows, training_row, variant_scores, window_labels
+from .noise import KINDS as NOISE_KINDS
+from .noise import Condition, DropBootstrap, NoiseError, add_noise, conditions, measured_snr_db
+from .store import StoreError, discover, flatten_results, model_id_of, store_file
+from .label_rules import NORMAL_SYMBOLS, RULES, own_symbols, prevalence, relabel
 from .transfer import calibrated_pair, calibration_rows, calibration_threshold, score_recentred, split_calibration
 from .metrics import (
     BootstrapResult,
@@ -31,12 +38,34 @@ from .metrics import (
 )
 
 __all__ = [
+    "NOISE_KINDS",
+    "Condition",
+    "DropBootstrap",
+    "NoiseError",
+    "add_noise",
+    "conditions",
+    "measured_snr_db",
+    "k_useful",
+    "keep_of",
+    "restrict",
+    "score_windows",
+    "training_row",
+    "variant_scores",
+    "window_labels",
     "ALL_METHODS",
     "LABEL_FREE",
     "evaluate_held_out",
     "held_out_thresholds",
     "method_threshold",
     "operating_point",
+    "NORMAL_SYMBOLS",
+    "RULES",
+    "prevalence",
+    "relabel",
+    "own_symbols",
+    "BEAT_NAMES",
+    "beat_type_rows",
+    "beat_verdict",
     "calibrated_pair",
     "calibration_rows",
     "calibration_threshold",

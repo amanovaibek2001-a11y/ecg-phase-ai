@@ -1,0 +1,5950 @@
+{
+ "step": "6.6b",
+ "split": "mitbih val",
+ "method": "pct",
+ "bootstrap_n": 300,
+ "seeds": [
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "rule": {
+  "min_n": 30,
+  "auc_at": 0.9,
+  "flag_at": 0.5
+ },
+ "models": [
+  {
+   "family": "dense_ae",
+   "input": "a",
+   "seed": 42,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.012546790517121863
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5097087378640777,
+     "roc_auc": 0.7533364111993044,
+     "verdict": "not detected",
+     "roc_auc_low": 0.3813183485550473,
+     "roc_auc_high": 0.998326386885674
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.1875,
+     "roc_auc": 0.7926616872313877,
+     "verdict": "too few",
+     "roc_auc_low": 0.6851204859865645,
+     "roc_auc_high": 0.9990584858482061
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.12,
+     "roc_auc": 0.6087494801053653,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5098656459928136,
+     "roc_auc_high": 0.7803328644340992
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9995979091274628,
+     "roc_auc": 0.999770385095802,
+     "verdict": "detected",
+     "roc_auc_low": 0.999318949820517,
+     "roc_auc_high": 0.9999789495674439
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9919597989949749,
+     "roc_auc": 0.9969795079654478,
+     "verdict": "detected",
+     "roc_auc_low": 0.9896753925130068,
+     "roc_auc_high": 0.9999930254307934
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.5870901639344263,
+     "roc_auc": 0.9524295699022486,
+     "verdict": "detected",
+     "roc_auc_low": 0.8941664833143206,
+     "roc_auc_high": 0.9998334322962183
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.75,
+     "roc_auc": 0.991608034105088,
+     "verdict": "too few",
+     "roc_auc_low": 0.9733544003074117,
+     "roc_auc_high": 0.9956543412798287
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.3123960210730625,
+     "verdict": "too few",
+     "roc_auc_low": 0.15054334396517624,
+     "roc_auc_high": 0.5254497624738577
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.546448087431694,
+     "roc_auc": 0.897535274641274,
+     "verdict": "not detected",
+     "roc_auc_low": 0.8034412985642857,
+     "roc_auc_high": 0.9921232450829991
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.2857142857142857
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.12
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9995979091274628
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9824465167306637
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 0.8888888888888888
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.13478260869565217
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.972972972972973
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5652173913043478
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.1103202846975089
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.11538461538461539
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "a",
+   "seed": 43,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.012269513378621933
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.49029126213592233,
+     "roc_auc": 0.7602912217557565,
+     "verdict": "not detected",
+     "roc_auc_low": 0.4200361198788702,
+     "roc_auc_high": 0.9987873842134151
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.25,
+     "roc_auc": 0.8581770761125745,
+     "verdict": "too few",
+     "roc_auc_low": 0.7498949415779512,
+     "roc_auc_high": 0.9963508330053785
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.06,
+     "roc_auc": 0.6099597948149175,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5226058428370568,
+     "roc_auc_high": 0.7754118153458954
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9971853638922397,
+     "roc_auc": 0.9975337999103726,
+     "verdict": "detected",
+     "roc_auc_low": 0.9943575399639687,
+     "roc_auc_high": 0.9997367794085296
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 0.99986136143075,
+     "verdict": "too few",
+     "roc_auc_low": 0.9995796204050947,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9944723618090452,
+     "roc_auc": 0.9969826778422822,
+     "verdict": "detected",
+     "roc_auc_low": 0.9910244058790797,
+     "roc_auc_high": 0.9999495942705806
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6096311475409836,
+     "roc_auc": 0.9762577898966575,
+     "verdict": "detected",
+     "roc_auc_low": 0.9311138114229427,
+     "roc_auc_high": 0.9997796721637728
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.75,
+     "roc_auc": 0.9888006030777762,
+     "verdict": "too few",
+     "roc_auc_low": 0.9796633504750613,
+     "roc_auc_high": 0.9970843178302978
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.2680793359212533,
+     "verdict": "too few",
+     "roc_auc_low": 0.13272470799783764,
+     "roc_auc_high": 0.46443963107581665
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5589383294301327,
+     "roc_auc": 0.9170853692152895,
+     "verdict": "detected",
+     "roc_auc_low": 0.8233401627975971,
+     "roc_auc_high": 0.9912772758439553
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.17142857142857143
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.15384615384615385
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.06
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9971853638922397
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9879319802523313
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 0.8888888888888888
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.1826086956521739
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5072463768115942
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.15302491103202848
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.057692307692307696
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "a",
+   "seed": 44,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.014972965478996257
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5339805825242718,
+     "roc_auc": 0.7654844475791418,
+     "verdict": "not detected",
+     "roc_auc_low": 0.42822921509317585,
+     "roc_auc_high": 0.9965390147744021
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.25,
+     "roc_auc": 0.8006507347844171,
+     "verdict": "too few",
+     "roc_auc_low": 0.6888890475581037,
+     "roc_auc_high": 0.9980467764033327
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.14,
+     "roc_auc": 0.6634770553167891,
+     "verdict": "not detected",
+     "roc_auc_low": 0.572750865151485,
+     "roc_auc_high": 0.8201222222595893
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9991958182549256,
+     "roc_auc": 0.9993206598616146,
+     "verdict": "detected",
+     "roc_auc_low": 0.998381897123439,
+     "roc_auc_high": 0.9999569245746704
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 0.9999999999999999,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9984924623115577,
+     "roc_auc": 0.9987161127974545,
+     "verdict": "detected",
+     "roc_auc_low": 0.9947278996066257,
+     "roc_auc_high": 0.999998739453853
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6516393442622951,
+     "roc_auc": 0.9609684131338453,
+     "verdict": "detected",
+     "roc_auc_low": 0.8969858640283848,
+     "roc_auc_high": 0.9997003961242025
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.8125,
+     "roc_auc": 0.9821372868431998,
+     "verdict": "too few",
+     "roc_auc_low": 0.96877111216388,
+     "roc_auc_high": 0.9974642601140974
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.17833252460834603,
+     "verdict": "too few",
+     "roc_auc_low": 0.12350986887946631,
+     "roc_auc_high": 0.2882575108853186
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6018735362997658,
+     "roc_auc": 0.906437743111281,
+     "verdict": "detected",
+     "roc_auc_low": 0.8131552734019984,
+     "roc_auc_high": 0.9937888839230037
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.42857142857142855
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.07692307692307693
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.14
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9991958182549256
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9967087218869994
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9428571428571428
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 0.9444444444444444
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.2717391304347826
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8666666666666667
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.6666666666666666
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.22419928825622776
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.1346153846153846
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "a",
+   "seed": 45,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.01247747123249688
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5388349514563107,
+     "roc_auc": 0.8078008423302587,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5100245728104059,
+     "roc_auc_high": 0.9990709032049823
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.25,
+     "roc_auc": 0.8104550811035629,
+     "verdict": "too few",
+     "roc_auc_low": 0.7177691003413785,
+     "roc_auc_high": 0.9961680679269084
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.18,
+     "roc_auc": 0.6515139331762096,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5883017319185069,
+     "roc_auc_high": 0.784906734991122
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9955770004020909,
+     "roc_auc": 0.9978739298783175,
+     "verdict": "detected",
+     "roc_auc_low": 0.9947749297350538,
+     "roc_auc_high": 0.9998284096102852
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9128140703517588,
+     "roc_auc": 0.9943906242706672,
+     "verdict": "detected",
+     "roc_auc_low": 0.9806615540888863,
+     "roc_auc_high": 0.9999738036680355
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.7448770491803278,
+     "roc_auc": 0.9558076065982869,
+     "verdict": "detected",
+     "roc_auc_low": 0.9024895594773652,
+     "roc_auc_high": 0.9996890054595647
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.875,
+     "roc_auc": 0.992374878691252,
+     "verdict": "too few",
+     "roc_auc_low": 0.9535945799334733,
+     "roc_auc_high": 0.996004799797569
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.41676920144184115,
+     "verdict": "too few",
+     "roc_auc_low": 0.24248680571887732,
+     "roc_auc_high": 0.6554018986070617
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6760343481654957,
+     "roc_auc": 0.9120721942221376,
+     "verdict": "detected",
+     "roc_auc_low": 0.8306647969804943,
+     "roc_auc_high": 0.9962266970743869
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.45714285714285713
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.15384615384615385
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.18
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9955770004020909
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.8096544157981349
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9428571428571428
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 0.8888888888888888
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.4717391304347826
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.9333333333333333
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.918918918918919
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.6811594202898551
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.3896797153024911
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.17307692307692307
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "a",
+   "seed": 46,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.013863856924996533
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5,
+     "roc_auc": 0.8095705030964857,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5152282346978126,
+     "roc_auc_high": 0.9984249938786952
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.7893126992929432,
+     "verdict": "too few",
+     "roc_auc_low": 0.6724479434655988,
+     "roc_auc_high": 0.9936962201684634
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.16,
+     "roc_auc": 0.5765381949258284,
+     "verdict": "not detected",
+     "roc_auc_low": 0.512895352303643,
+     "roc_auc_high": 0.7435253184255212
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 0.9997800569059205,
+     "verdict": "detected",
+     "roc_auc_low": 0.9994691782139883,
+     "roc_auc_high": 0.9999951960651655
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9987437185929648,
+     "roc_auc": 0.999129851391994,
+     "verdict": "detected",
+     "roc_auc_low": 0.9963946522206293,
+     "roc_auc_high": 0.9999990538588068
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6711065573770492,
+     "roc_auc": 0.9624898862027349,
+     "verdict": "detected",
+     "roc_auc_low": 0.915188398392496,
+     "roc_auc_high": 0.99981800936086
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.875,
+     "roc_auc": 0.9922622348537363,
+     "verdict": "too few",
+     "roc_auc_low": 0.9841585104262336,
+     "roc_auc_high": 0.9969279809759902
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.28934302647996674,
+     "verdict": "too few",
+     "roc_auc_low": 0.1286752921266612,
+     "roc_auc_high": 0.4778440861948326
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6112412177985949,
+     "roc_auc": 0.9126645196628127,
+     "verdict": "detected",
+     "roc_auc_low": 0.826832414782446,
+     "roc_auc_high": 0.9920017647653773
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.22857142857142856
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.16
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 1.0
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9972572682391662
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9142857142857143
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.3130434782608696
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.9333333333333333
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.8918918918918919
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5942028985507246
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.25622775800711745
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.15384615384615385
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "c_v1",
+   "seed": 42,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.012824067655621794
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5048543689320388,
+     "roc_auc": 0.8418472108746479,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5968525233677168,
+     "roc_auc_high": 0.9987961871855594
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.7492851448773049,
+     "verdict": "too few",
+     "roc_auc_low": 0.6096141558689214,
+     "roc_auc_high": 0.995840645270544
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.08,
+     "roc_auc": 0.5385137945376404,
+     "verdict": "not detected",
+     "roc_auc_low": 0.46925504400633833,
+     "roc_auc_high": 0.7459472210024805
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9995979091274628,
+     "roc_auc": 0.99971778940216,
+     "verdict": "detected",
+     "roc_auc_low": 0.9992703854663356,
+     "roc_auc_high": 0.9999580360512605
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9984924623115577,
+     "roc_auc": 0.9986919032985531,
+     "verdict": "detected",
+     "roc_auc_low": 0.9951611211997138,
+     "roc_auc_high": 0.9999933962257419
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6782786885245902,
+     "roc_auc": 0.9341702595268561,
+     "verdict": "detected",
+     "roc_auc_low": 0.8457652887984365,
+     "roc_auc_high": 0.9995045132688772
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.75,
+     "roc_auc": 0.9912960973242757,
+     "verdict": "too few",
+     "roc_auc_low": 0.9660823953753,
+     "roc_auc_high": 0.9957716107524432
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.37675897684735893,
+     "verdict": "too few",
+     "roc_auc_low": 0.17065850343166594,
+     "roc_auc_high": 0.601552294652821
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6128024980483997,
+     "roc_auc": 0.8953737954489104,
+     "verdict": "not detected",
+     "roc_auc_low": 0.784724689180671,
+     "roc_auc_high": 0.9932423033666514
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.2571428571428571
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.07692307692307693
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.08
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9995979091274628
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9967087218869994
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9428571428571428
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.32608695652173914
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.8918918918918919
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5797101449275363
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.26868327402135234
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.07692307692307693
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "c_v1",
+   "seed": 43,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.012824067655621794
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5339805825242718,
+     "roc_auc": 0.8163311523557115,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5370011401008141,
+     "roc_auc_high": 0.9951406054846988
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.7482496880632192,
+     "verdict": "too few",
+     "roc_auc_low": 0.633758222402718,
+     "roc_auc_high": 0.9964854677853111
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.18,
+     "roc_auc": 0.5988035491473729,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5453742185057544,
+     "roc_auc_high": 0.7374777727092505
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9983916365098512,
+     "roc_auc": 0.9981612132987556,
+     "verdict": "detected",
+     "roc_auc_low": 0.9954126003898787,
+     "roc_auc_high": 0.9998894134321687
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9962311557788944,
+     "roc_auc": 0.9973797484580813,
+     "verdict": "detected",
+     "roc_auc_low": 0.9890859650002786,
+     "roc_auc_high": 0.999998520431497
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6444672131147541,
+     "roc_auc": 0.9519181271065676,
+     "verdict": "detected",
+     "roc_auc_low": 0.8939515357430713,
+     "roc_auc_high": 0.9995471916188696
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.9375,
+     "roc_auc": 0.9937049424649937,
+     "verdict": "too few",
+     "roc_auc_low": 0.9864810974041441,
+     "roc_auc_high": 0.9967149455469235
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.360962844863441,
+     "verdict": "too few",
+     "roc_auc_low": 0.16721269439637096,
+     "roc_auc_high": 0.5821902539203587
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5979703356752537,
+     "roc_auc": 0.906965781814927,
+     "verdict": "detected",
+     "roc_auc_low": 0.8139547271878035,
+     "roc_auc_high": 0.9898609063197533
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.42857142857142855
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.18
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9983916365098512
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9917718047174986
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.25217391304347825
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.7101449275362319
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.20640569395017794
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.17307692307692307
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "c_v1",
+   "seed": 44,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.01351726050187162
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5097087378640777,
+     "roc_auc": 0.8010149554674071,
+     "verdict": "not detected",
+     "roc_auc_low": 0.48155964274566354,
+     "roc_auc_high": 0.9991576591582129
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.1875,
+     "roc_auc": 0.6873700263413282,
+     "verdict": "too few",
+     "roc_auc_low": 0.5381816726925006,
+     "roc_auc_high": 0.9967593508716919
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.12,
+     "roc_auc": 0.610085955912935,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5340384907943665,
+     "roc_auc_high": 0.7906108497797876
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 0.9996263392321341,
+     "verdict": "detected",
+     "roc_auc_low": 0.9990946122127202,
+     "roc_auc_high": 0.999961411118019
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 0.9999999999999999,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9987437185929648,
+     "roc_auc": 0.9991002078185187,
+     "verdict": "detected",
+     "roc_auc_low": 0.9965847817384182,
+     "roc_auc_high": 0.999998316031854
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6075819672131147,
+     "roc_auc": 0.9349377433277348,
+     "verdict": "detected",
+     "roc_auc_low": 0.8520639054989639,
+     "roc_auc_high": 0.9998405648295001
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.8125,
+     "roc_auc": 0.9931070636351033,
+     "verdict": "too few",
+     "roc_auc_low": 0.9821537945739178,
+     "roc_auc_high": 0.9971198028873289
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.3057153750173298,
+     "verdict": "too few",
+     "roc_auc_low": 0.13048013061019792,
+     "roc_auc_high": 0.5419689859778377
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5628415300546448,
+     "roc_auc": 0.8905477717015627,
+     "verdict": "not detected",
+     "roc_auc_low": 0.7923244524073304,
+     "roc_auc_high": 0.9953539939803049
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.2857142857142857
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.12
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 1.0
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9972572682391662
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 1.0
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.17173913043478262
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8666666666666667
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 1.0
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.6086956521739131
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.14056939501779359
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.11538461538461539
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "c_v1",
+   "seed": 45,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.011784278386247054
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5631067961165048,
+     "roc_auc": 0.8024699874417683,
+     "verdict": "not detected",
+     "roc_auc_low": 0.48708841479136716,
+     "roc_auc_high": 0.9972540093572253
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.1875,
+     "roc_auc": 0.7109472480244005,
+     "verdict": "too few",
+     "roc_auc_low": 0.5937704536676245,
+     "roc_auc_high": 0.9942671867996894
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.16,
+     "roc_auc": 0.6416858450020797,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5665929628067748,
+     "roc_auc_high": 0.7863921884794344
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9995979091274628,
+     "roc_auc": 0.9979224561648201,
+     "verdict": "detected",
+     "roc_auc_low": 0.9944920434288362,
+     "roc_auc_high": 0.9998796406861473
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9982412060301508,
+     "roc_auc": 0.9973192943784499,
+     "verdict": "detected",
+     "roc_auc_low": 0.9891302916014962,
+     "roc_auc_high": 0.999995672433122
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.7274590163934426,
+     "roc_auc": 0.9520106711924963,
+     "verdict": "detected",
+     "roc_auc_low": 0.8974728339657746,
+     "roc_auc_high": 0.9997423308597263
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.9375,
+     "roc_auc": 0.9930030847081658,
+     "verdict": "too few",
+     "roc_auc_low": 0.9856264170230268,
+     "roc_auc_high": 0.998100646229867
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.20738163732150286,
+     "verdict": "too few",
+     "roc_auc_low": 0.11227864023279548,
+     "roc_auc_high": 0.33352885373779556
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6658860265417642,
+     "roc_auc": 0.9040880845182278,
+     "verdict": "detected",
+     "roc_auc_low": 0.8170222532369421,
+     "roc_auc_high": 0.9943800471215504
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.5714285714285714
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.013888888888888888
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.07692307692307693
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.16
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9995979091274628
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9961601755348327
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9428571428571428
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.43043478260869567
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.9333333333333333
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.918918918918919
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.7681159420289855
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.35765124555160144
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.15384615384615385
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "c_v1",
+   "seed": 46,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.012546790517121863
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5533980582524272,
+     "roc_auc": 0.8487321973944025,
+     "verdict": "not detected",
+     "roc_auc_low": 0.6195111666718988,
+     "roc_auc_high": 0.9983835223347065
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.7453686052959934,
+     "verdict": "too few",
+     "roc_auc_low": 0.6369679958629083,
+     "roc_auc_high": 0.9964726241151851
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.14,
+     "roc_auc": 0.5962428947733259,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5355243903267372,
+     "roc_auc_high": 0.7642780740413739
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9983916365098512,
+     "roc_auc": 0.9974693304671328,
+     "verdict": "detected",
+     "roc_auc_low": 0.9944617455423731,
+     "roc_auc_high": 0.9996481460878373
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.799497487437186,
+     "roc_auc": 0.994058170374958,
+     "verdict": "detected",
+     "roc_auc_low": 0.9784217907710264,
+     "roc_auc_high": 0.9999855952897507
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.5635245901639344,
+     "roc_auc": 0.9475520775330517,
+     "verdict": "detected",
+     "roc_auc_low": 0.8754201953396784,
+     "roc_auc_high": 0.9999244575817781
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.6875,
+     "roc_auc": 0.9894591362817136,
+     "verdict": "too few",
+     "roc_auc_low": 0.9492887383918829,
+     "roc_auc_high": 0.9948657026671599
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.3954275266879246,
+     "verdict": "too few",
+     "roc_auc_low": 0.21199825430766323,
+     "roc_auc_high": 0.6135319976356716
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5347384855581577,
+     "roc_auc": 0.9090912485296033,
+     "verdict": "detected",
+     "roc_auc_low": 0.8209788539606508,
+     "roc_auc_high": 0.9955398141030851
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.5142857142857142
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.013888888888888888
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.14
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9983916365098512
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.562260010970927
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.08043478260869565
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.7333333333333333
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.6956521739130435
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.06761565836298933
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.1346153846153846
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "a",
+   "seed": 42,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.0140024954942465
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5097087378640777,
+     "roc_auc": 0.8096596759626296,
+     "verdict": "not detected",
+     "roc_auc_low": 0.4949505046946918,
+     "roc_auc_high": 0.9982877132330029
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.7505285595452655,
+     "verdict": "too few",
+     "roc_auc_low": 0.6144315414225037,
+     "roc_auc_high": 0.9963929884404017
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.1,
+     "roc_auc": 0.6314612505198947,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5228784000167039,
+     "roc_auc_high": 0.7880791891708855
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 0.9984474375584316,
+     "verdict": "detected",
+     "roc_auc_low": 0.9957451790451496,
+     "roc_auc_high": 0.9999485015403474
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 0.9999999999999999,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.999748743718593,
+     "roc_auc": 0.9985882378759178,
+     "verdict": "detected",
+     "roc_auc_low": 0.9940659714062261,
+     "roc_auc_high": 0.9999968020534205
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.7663934426229508,
+     "roc_auc": 0.9522645814819781,
+     "verdict": "detected",
+     "roc_auc_low": 0.8918936150378217,
+     "roc_auc_high": 0.9996263615307763
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.9375,
+     "roc_auc": 0.9916556911132677,
+     "verdict": "too few",
+     "roc_auc_low": 0.9848980732646242,
+     "roc_auc_high": 0.9981013655862822
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.3111439414945238,
+     "verdict": "too few",
+     "roc_auc_low": 0.17359617874466474,
+     "roc_auc_high": 0.47272226497578784
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6838407494145199,
+     "roc_auc": 0.906812207943135,
+     "verdict": "detected",
+     "roc_auc_low": 0.8168616420279774,
+     "roc_auc_high": 0.9946688235185177
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.2857142857142857
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.1
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 1.0
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9994514536478333
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.5108695652173914
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.9333333333333333
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.6231884057971014
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.4199288256227758
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.09615384615384616
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "a",
+   "seed": 43,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.016012754748370998
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5,
+     "roc_auc": 0.8201780361510165,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5352015384730797,
+     "roc_auc_high": 0.998480643909564
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.8375459240260641,
+     "verdict": "too few",
+     "roc_auc_low": 0.7251919372584134,
+     "roc_auc_high": 0.9952889262825453
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.06,
+     "roc_auc": 0.6956356578400111,
+     "verdict": "not detected",
+     "roc_auc_low": 0.6001545546874855,
+     "roc_auc_high": 0.8523292388843398
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9995979091274628,
+     "roc_auc": 0.9989243107553148,
+     "verdict": "detected",
+     "roc_auc_low": 0.9974362627042915,
+     "roc_auc_high": 0.9998835313008838
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 0.9999999999999999,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9987437185929648,
+     "roc_auc": 0.9985710473900069,
+     "verdict": "detected",
+     "roc_auc_low": 0.9949177337892177,
+     "roc_auc_high": 0.9999946918182939
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6086065573770492,
+     "roc_auc": 0.9738283478373521,
+     "verdict": "detected",
+     "roc_auc_low": 0.9325562976514946,
+     "roc_auc_high": 0.9993290120299112
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.6875,
+     "roc_auc": 0.9880987453209482,
+     "verdict": "too few",
+     "roc_auc_low": 0.9755283954029753,
+     "roc_auc_high": 0.9976738653511313
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.40947767919035083,
+     "verdict": "too few",
+     "roc_auc_low": 0.2477368096509415,
+     "roc_auc_high": 0.6100759820559557
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5573770491803278,
+     "roc_auc": 0.9297087302146474,
+     "verdict": "detected",
+     "roc_auc_low": 0.8483714285867304,
+     "roc_auc_high": 0.9954314514601913
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.22857142857142856
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.06
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9995979091274628
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9972572682391662
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9428571428571428
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 0.9444444444444444
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.18043478260869567
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.7333333333333333
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.918918918918919
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5362318840579711
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.14768683274021352
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.057692307692307696
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "a",
+   "seed": 44,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.013170664078746707
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.49514563106796117,
+     "roc_auc": 0.7707496846982054,
+     "verdict": "not detected",
+     "roc_auc_low": 0.41209701010478794,
+     "roc_auc_high": 0.9984368674544641
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.8297691667821988,
+     "verdict": "too few",
+     "roc_auc_low": 0.7371835352752287,
+     "roc_auc_high": 0.9925247776499924
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.12,
+     "roc_auc": 0.636062664633301,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5463405709386902,
+     "roc_auc_high": 0.7575967670101671
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 0.999708619299771,
+     "verdict": "detected",
+     "roc_auc_low": 0.9992623877550304,
+     "roc_auc_high": 0.999992582429898
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 1.0,
+     "roc_auc": 0.9992612184031205,
+     "verdict": "detected",
+     "roc_auc_low": 0.9970344888035032,
+     "roc_auc_high": 0.9999980837629886
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.7079918032786885,
+     "roc_auc": 0.9693880783330644,
+     "verdict": "detected",
+     "roc_auc_low": 0.9227289139170488,
+     "roc_auc_high": 0.9997843239103258
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.8125,
+     "roc_auc": 0.9922015804796895,
+     "verdict": "too few",
+     "roc_auc_low": 0.9844249675752412,
+     "roc_auc_high": 0.998151791347352
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.22828140163593508,
+     "verdict": "too few",
+     "roc_auc_low": 0.13235709300720488,
+     "roc_auc_high": 0.35118502794690465
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6362217017954723,
+     "roc_auc": 0.9137426753434279,
+     "verdict": "detected",
+     "roc_auc_low": 0.8236837057555605,
+     "roc_auc_high": 0.9939613184436422
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.2
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.12
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 1.0
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 1.0
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9428571428571428
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.38913043478260867
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.918918918918919
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5507246376811594
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.3202846975088968
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.11538461538461539
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "a",
+   "seed": 45,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.01427977263274643
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.49029126213592233,
+     "roc_auc": 0.8012715377709341,
+     "verdict": "not detected",
+     "roc_auc_low": 0.4972169458543323,
+     "roc_auc_high": 0.9992307481619289
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.0625,
+     "roc_auc": 0.8121144114792735,
+     "verdict": "too few",
+     "roc_auc_low": 0.6956757338440821,
+     "roc_auc_high": 0.9938961755706337
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.14,
+     "roc_auc": 0.6043019548038264,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5323468100759042,
+     "roc_auc_high": 0.7544092260524471
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9991958182549256,
+     "roc_auc": 0.9986856093666826,
+     "verdict": "detected",
+     "roc_auc_low": 0.996815327166207,
+     "roc_auc_high": 0.9999123878975796
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9964824120603015,
+     "roc_auc": 0.9976029112706192,
+     "verdict": "detected",
+     "roc_auc_low": 0.9913235015340567,
+     "roc_auc_high": 0.9999946700890342
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.5983606557377049,
+     "roc_auc": 0.9664050053069025,
+     "verdict": "detected",
+     "roc_auc_low": 0.9133341113036193,
+     "roc_auc_high": 0.9997890220815745
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.75,
+     "roc_auc": 0.9899443712740885,
+     "verdict": "too few",
+     "roc_auc_low": 0.9796854726665684,
+     "roc_auc_high": 0.9963825907588534
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.2965608969915431,
+     "verdict": "too few",
+     "roc_auc_low": 0.13648798473899199,
+     "roc_auc_high": 0.48474782854968457
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5511319281811085,
+     "roc_auc": 0.9157425718785785,
+     "verdict": "detected",
+     "roc_auc_low": 0.8296157955629382,
+     "roc_auc_high": 0.9923729736554506
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.17142857142857143
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.14
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9991958182549256
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9923203510696654
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 0.9444444444444444
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.15434782608695652
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.5
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.918918918918919
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5217391304347826
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.12633451957295375
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.15384615384615385
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "a",
+   "seed": 46,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.013655899071121585
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.49514563106796117,
+     "roc_auc": 0.8036958619752094,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5049987950473569,
+     "roc_auc_high": 0.996372072466706
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.0,
+     "roc_auc": 0.7880389574379593,
+     "verdict": "too few",
+     "roc_auc_low": 0.6627302864569332,
+     "roc_auc_high": 0.9769065691613049
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.06,
+     "roc_auc": 0.5948107583529739,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5088948416786867,
+     "roc_auc_high": 0.7506763352718396
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9991958182549256,
+     "roc_auc": 0.9988715199531115,
+     "verdict": "detected",
+     "roc_auc_low": 0.9971152812143442,
+     "roc_auc_high": 0.9999419515652249
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9989949748743718,
+     "roc_auc": 0.9986928263945543,
+     "verdict": "detected",
+     "roc_auc_low": 0.9953475353710814,
+     "roc_auc_high": 0.9999895838311411
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.639344262295082,
+     "roc_auc": 0.9523700519099167,
+     "verdict": "detected",
+     "roc_auc_low": 0.8794060133894483,
+     "roc_auc_high": 0.9993538925583194
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.75,
+     "roc_auc": 0.9926781505614861,
+     "verdict": "too few",
+     "roc_auc_low": 0.9773387555358798,
+     "roc_auc_high": 0.9969246173163661
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.30332385969776793,
+     "verdict": "too few",
+     "roc_auc_low": 0.1393234985359403,
+     "roc_auc_high": 0.49924789614255594
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5792349726775956,
+     "roc_auc": 0.9048865820700827,
+     "verdict": "detected",
+     "roc_auc_low": 0.8019939619941081,
+     "roc_auc_high": 0.9913457122446354
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.2
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.06
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9991958182549256
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.997805814591333
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.2391304347826087
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.5
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.918918918918919
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5362318840579711
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.19572953736654805
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.07692307692307693
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "c_v1",
+   "seed": 42,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.01684458616387079
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.48058252427184467,
+     "roc_auc": 0.8295864465319496,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5559290195464784,
+     "roc_auc_high": 0.9984163558690458
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.25,
+     "roc_auc": 0.7889531055039511,
+     "verdict": "too few",
+     "roc_auc_low": 0.6746726451371043,
+     "roc_auc_high": 0.9971626658941075
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.04,
+     "roc_auc": 0.5555566338555387,
+     "verdict": "not detected",
+     "roc_auc_low": 0.4683856247467599,
+     "roc_auc_high": 0.6610918993150092
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 0.9989112942269996,
+     "verdict": "detected",
+     "roc_auc_low": 0.9972009074415524,
+     "roc_auc_high": 0.9999822621860829
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 0.9999999999999999,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9994974874371859,
+     "roc_auc": 0.9987672662494504,
+     "verdict": "detected",
+     "roc_auc_low": 0.9958084856367788,
+     "roc_auc_high": 0.9999972475892563
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.8360655737704918,
+     "roc_auc": 0.9786797744509572,
+     "verdict": "detected",
+     "roc_auc_low": 0.9515494157482218,
+     "roc_auc_high": 0.9995294724053684
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.8125,
+     "roc_auc": 0.9924312006100097,
+     "verdict": "too few",
+     "roc_auc_low": 0.9837585262026269,
+     "roc_auc_high": 0.9975073290516293
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.3091986690697352,
+     "verdict": "too few",
+     "roc_auc_low": 0.19874896190217223,
+     "roc_auc_high": 0.4366241362322193
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.7298985167837627,
+     "roc_auc": 0.9276451421900326,
+     "verdict": "detected",
+     "roc_auc_low": 0.8338201041589953,
+     "roc_auc_high": 0.9935388370834668
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.11428571428571428
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.07692307692307693
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.04
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 1.0
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9989029072956664
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.658695652173913
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8666666666666667
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.972972972972973
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5217391304347826
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.5409252669039146
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.038461538461538464
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "c_v1",
+   "seed": 43,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.01615139331762096
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.4854368932038835,
+     "roc_auc": 0.8235682875713888,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5236027391858207,
+     "roc_auc_high": 0.9991188891523003
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.1875,
+     "roc_auc": 0.8108103424372661,
+     "verdict": "too few",
+     "roc_auc_low": 0.7100684970183978,
+     "roc_auc_high": 0.9951490890489889
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.06,
+     "roc_auc": 0.5740052682656316,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5272226486422283,
+     "roc_auc_high": 0.6718435301865681
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9991958182549256,
+     "roc_auc": 0.9983569908038645,
+     "verdict": "detected",
+     "roc_auc_low": 0.9960038573595865,
+     "roc_auc_high": 0.9998767165312954
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9994974874371859,
+     "roc_auc": 0.9989962288915811,
+     "verdict": "detected",
+     "roc_auc_low": 0.9958104400875282,
+     "roc_auc_high": 0.9999997456794948
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6711065573770492,
+     "roc_auc": 0.9739885066353329,
+     "verdict": "detected",
+     "roc_auc_low": 0.9434387387625254,
+     "roc_auc_high": 0.9992102329479443
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.75,
+     "roc_auc": 0.9927561347566892,
+     "verdict": "too few",
+     "roc_auc_low": 0.9832068031465582,
+     "roc_auc_high": 0.9973888366495198
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.2781609593788992,
+     "verdict": "too few",
+     "roc_auc_low": 0.14244664262558002,
+     "roc_auc_high": 0.43880579769793077
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6042154566744731,
+     "roc_auc": 0.9237125309244638,
+     "verdict": "detected",
+     "roc_auc_low": 0.8428784462803599,
+     "roc_auc_high": 0.9946690514165867
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.14285714285714285
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.07692307692307693
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.06
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9991958182549256
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9989029072956664
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 0.9444444444444444
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.3108695652173913
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5072463768115942
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.25622775800711745
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.057692307692307696
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "c_v1",
+   "seed": 44,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.014349091917371413
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.49514563106796117,
+     "roc_auc": 0.8256179174871692,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5233560484490455,
+     "roc_auc_high": 0.9987684699063136
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.7759427422708998,
+     "verdict": "too few",
+     "roc_auc_low": 0.6402368237752496,
+     "roc_auc_high": 0.9956336175857494
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.1,
+     "roc_auc": 0.6593220573963676,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5737909035263303,
+     "roc_auc_high": 0.8071207101417598
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 0.9985298291166749,
+     "verdict": "detected",
+     "roc_auc_low": 0.9955937368728791,
+     "roc_auc_high": 0.9999782375160703
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 0.9999999999999999,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9994974874371859,
+     "roc_auc": 0.9985828821774199,
+     "verdict": "detected",
+     "roc_auc_low": 0.9936607280679098,
+     "roc_auc_high": 0.9999997419614928
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6834016393442623,
+     "roc_auc": 0.9658786475012102,
+     "verdict": "detected",
+     "roc_auc_low": 0.9136412840044771,
+     "roc_auc_high": 0.9995825651989966
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.8125,
+     "roc_auc": 0.9920586094551503,
+     "verdict": "too few",
+     "roc_auc_low": 0.9843963095184699,
+     "roc_auc_high": 0.9966565968172069
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.37122209898793845,
+     "verdict": "too few",
+     "roc_auc_low": 0.1778405822354723,
+     "roc_auc_high": 0.5777851985012146
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6167056986729118,
+     "roc_auc": 0.9219114200193446,
+     "verdict": "detected",
+     "roc_auc_low": 0.8388934725113021,
+     "roc_auc_high": 0.9933243908951209
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.17142857142857143
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.013888888888888888
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.1
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 1.0
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9989029072956664
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.3347826086956522
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8666666666666667
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5507246376811594
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.27580071174377224
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.09615384615384616
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "c_v1",
+   "seed": 45,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.016567309025370857
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.49514563106796117,
+     "roc_auc": 0.8171040960294182,
+     "verdict": "not detected",
+     "roc_auc_low": 0.4894802878338286,
+     "roc_auc_high": 0.9978797658954969
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.1875,
+     "roc_auc": 0.8198045196173575,
+     "verdict": "too few",
+     "roc_auc_low": 0.713292419634718,
+     "roc_auc_high": 0.997250062097855
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.04,
+     "roc_auc": 0.5674809371967281,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5176793330605571,
+     "roc_auc_high": 0.6864905292220252
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9963811821471653,
+     "roc_auc": 0.9968446485986104,
+     "verdict": "detected",
+     "roc_auc_low": 0.9934106637231017,
+     "roc_auc_high": 0.9995573220831281
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 0.9999999999999999,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9979899497487437,
+     "roc_auc": 0.9977028146416264,
+     "verdict": "detected",
+     "roc_auc_low": 0.9917080015310296,
+     "roc_auc_high": 0.9999916425844497
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.7592213114754098,
+     "roc_auc": 0.9662934978511022,
+     "verdict": "detected",
+     "roc_auc_low": 0.9285576054166796,
+     "roc_auc_high": 0.9987723744374214
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.75,
+     "roc_auc": 0.992595833910994,
+     "verdict": "too few",
+     "roc_auc_low": 0.9832004728159228,
+     "roc_auc_high": 0.9975154223209021
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.34487210591986694,
+     "verdict": "too few",
+     "roc_auc_low": 0.16003087791768875,
+     "roc_auc_high": 0.5270946893664011
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6721311475409836,
+     "roc_auc": 0.917499066273024,
+     "verdict": "detected",
+     "roc_auc_low": 0.8353573552121277,
+     "roc_auc_high": 0.9941340776070969
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.2
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.07692307692307693
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.04
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9963811821471653
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9956116291826659
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.4956521739130435
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5507246376811594
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.40747330960854095
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.038461538461538464
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "c_v1",
+   "seed": 46,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.016497989740745875
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.4854368932038835,
+     "roc_auc": 0.8391651266120099,
+     "verdict": "not detected",
+     "roc_auc_low": 0.5564444923422891,
+     "roc_auc_high": 0.9988311542908019
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.7740711215860252,
+     "verdict": "too few",
+     "roc_auc_low": 0.6232766150342189,
+     "roc_auc_high": 0.994638264238096
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.08,
+     "roc_auc": 0.5269374740052682,
+     "verdict": "not detected",
+     "roc_auc_low": 0.45117432878126795,
+     "roc_auc_high": 0.6791407853219618
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9991958182549256,
+     "roc_auc": 0.9981595130670058,
+     "verdict": "detected",
+     "roc_auc_low": 0.9955689635864625,
+     "roc_auc_high": 0.9998552169280661
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "verdict": "too few",
+     "roc_auc_low": 0.9999999999999999,
+     "roc_auc_high": 1.0
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.978894472361809,
+     "roc_auc": 0.9950171800357673,
+     "verdict": "detected",
+     "roc_auc_low": 0.9813153263620712,
+     "roc_auc_high": 0.9999936038058946
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.5706967213114754,
+     "roc_auc": 0.9655167099249305,
+     "verdict": "detected",
+     "roc_auc_low": 0.9133914576153604,
+     "roc_auc_high": 0.9994942946341877
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.625,
+     "roc_auc": 0.9895197906557605,
+     "verdict": "too few",
+     "roc_auc_low": 0.9613950514117969,
+     "roc_auc_high": 0.9960182793110042
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.37595747261888257,
+     "verdict": "too few",
+     "roc_auc_low": 0.16794204865916246,
+     "roc_auc_high": 0.5650645959813829
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5261514441842311,
+     "roc_auc": 0.91865103265171,
+     "verdict": "detected",
+     "roc_auc_low": 0.8251902843959232,
+     "roc_auc_high": 0.9940812354248405
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.14285714285714285
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.08
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9991958182549256
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9539221064179924
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 0.9444444444444444
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.09565217391304348
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.5
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.6666666666666666
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.4782608695652174
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.07829181494661921
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.09615384615384616
+     }
+    }
+   }
+  }
+ ],
+ "summary": [
+  {
+   "family": "dense_ae",
+   "input": "a",
+   "n_models": 5,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.012546790517121863
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5097087378640777,
+     "roc_auc": 0.7654844475791418,
+     "roc_auc_low": 0.42822921509317585,
+     "roc_auc_high": 0.9984249938786952,
+     "verdict": "not detected"
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.25,
+     "roc_auc": 0.8006507347844171,
+     "roc_auc_low": 0.6888890475581037,
+     "roc_auc_high": 0.9963508330053785,
+     "verdict": "too few"
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.14,
+     "roc_auc": 0.6099597948149175,
+     "roc_auc_low": 0.5226058428370568,
+     "roc_auc_high": 0.7803328644340992,
+     "verdict": "not detected"
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9991958182549256,
+     "roc_auc": 0.9993206598616146,
+     "roc_auc_low": 0.998381897123439,
+     "roc_auc_high": 0.9999569245746704,
+     "verdict": "detected"
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0,
+     "verdict": "too few"
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9944723618090452,
+     "roc_auc": 0.9969826778422822,
+     "roc_auc_low": 0.9910244058790797,
+     "roc_auc_high": 0.9999930254307934,
+     "verdict": "detected"
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6516393442622951,
+     "roc_auc": 0.9609684131338453,
+     "roc_auc_low": 0.9024895594773652,
+     "roc_auc_high": 0.9997796721637728,
+     "verdict": "detected"
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.8125,
+     "roc_auc": 0.991608034105088,
+     "roc_auc_low": 0.9733544003074117,
+     "roc_auc_high": 0.9969279809759902,
+     "verdict": "too few"
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.28934302647996674,
+     "roc_auc_low": 0.13272470799783764,
+     "roc_auc_high": 0.4778440861948326,
+     "verdict": "too few"
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6018735362997658,
+     "roc_auc": 0.9120721942221376,
+     "roc_auc_low": 0.8233401627975971,
+     "roc_auc_high": 0.9921232450829991,
+     "verdict": "detected"
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.2857142857142857
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.07692307692307693
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.14
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9991958182549256
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9879319802523313
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9428571428571428
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 0.8888888888888888
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.2717391304347826
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8666666666666667
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5942028985507246
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.22419928825622776
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.1346153846153846
+     }
+    }
+   }
+  },
+  {
+   "family": "dense_ae",
+   "input": "c_v1",
+   "n_models": 5,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.012824067655621794
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.5339805825242718,
+     "roc_auc": 0.8163311523557115,
+     "roc_auc_low": 0.5370011401008141,
+     "roc_auc_high": 0.9983835223347065,
+     "verdict": "not detected"
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.7453686052959934,
+     "roc_auc_low": 0.6096141558689214,
+     "roc_auc_high": 0.9964726241151851,
+     "verdict": "too few"
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.14,
+     "roc_auc": 0.5988035491473729,
+     "roc_auc_low": 0.5355243903267372,
+     "roc_auc_high": 0.7642780740413739,
+     "verdict": "not detected"
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9995979091274628,
+     "roc_auc": 0.9981612132987556,
+     "roc_auc_low": 0.9954126003898787,
+     "roc_auc_high": 0.9998894134321687,
+     "verdict": "detected"
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0,
+     "verdict": "too few"
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9982412060301508,
+     "roc_auc": 0.9973797484580813,
+     "roc_auc_low": 0.9891302916014962,
+     "roc_auc_high": 0.999995672433122,
+     "verdict": "detected"
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6444672131147541,
+     "roc_auc": 0.9475520775330517,
+     "roc_auc_low": 0.8754201953396784,
+     "roc_auc_high": 0.9997423308597263,
+     "verdict": "detected"
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.8125,
+     "roc_auc": 0.9930030847081658,
+     "roc_auc_low": 0.9821537945739178,
+     "roc_auc_high": 0.9967149455469235,
+     "verdict": "too few"
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.360962844863441,
+     "roc_auc_low": 0.16721269439637096,
+     "roc_auc_high": 0.5821902539203587,
+     "verdict": "too few"
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5979703356752537,
+     "roc_auc": 0.9040880845182278,
+     "roc_auc_low": 0.8139547271878035,
+     "roc_auc_high": 0.9943800471215504,
+     "verdict": "detected"
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.42857142857142855
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.14
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9995979091274628
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9961601755348327
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.25217391304347825
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8666666666666667
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.6956521739130435
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.20640569395017794
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.1346153846153846
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "a",
+   "n_models": 5,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.0140024954942465
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.49514563106796117,
+     "roc_auc": 0.8036958619752094,
+     "roc_auc_low": 0.4972169458543323,
+     "roc_auc_high": 0.9984368674544641,
+     "verdict": "not detected"
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.125,
+     "roc_auc": 0.8121144114792735,
+     "roc_auc_low": 0.6956757338440821,
+     "roc_auc_high": 0.9938961755706337,
+     "verdict": "too few"
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.1,
+     "roc_auc": 0.6314612505198947,
+     "roc_auc_low": 0.5323468100759042,
+     "roc_auc_high": 0.7575967670101671,
+     "verdict": "not detected"
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9995979091274628,
+     "roc_auc": 0.9988715199531115,
+     "roc_auc_low": 0.9971152812143442,
+     "roc_auc_high": 0.9999419515652249,
+     "verdict": "detected"
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "roc_auc_low": 1.0,
+     "roc_auc_high": 1.0,
+     "verdict": "too few"
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9989949748743718,
+     "roc_auc": 0.9985882378759178,
+     "roc_auc_low": 0.9949177337892177,
+     "roc_auc_high": 0.9999946918182939,
+     "verdict": "detected"
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.639344262295082,
+     "roc_auc": 0.9664050053069025,
+     "roc_auc_low": 0.9133341113036193,
+     "roc_auc_high": 0.9996263615307763,
+     "verdict": "detected"
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.75,
+     "roc_auc": 0.9916556911132677,
+     "roc_auc_low": 0.9796854726665684,
+     "roc_auc_high": 0.9976738653511313,
+     "verdict": "too few"
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.30332385969776793,
+     "roc_auc_low": 0.1393234985359403,
+     "roc_auc_high": 0.48474782854968457,
+     "verdict": "too few"
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.5792349726775956,
+     "roc_auc": 0.9137426753434279,
+     "roc_auc_low": 0.8236837057555605,
+     "roc_auc_high": 0.9939613184436422,
+     "verdict": "detected"
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.2
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.0
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.1
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9995979091274628
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.997805814591333
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.2391304347826087
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.918918918918919
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5362318840579711
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.19572953736654805
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.09615384615384616
+     }
+    }
+   }
+  },
+  {
+   "family": "conv_ae",
+   "input": "c_v1",
+   "n_models": 5,
+   "reference": {
+    "n": 14426,
+    "flagged": 0.016497989740745875
+   },
+   "types": {
+    "A": {
+     "n": 206,
+     "n_records": 5,
+     "flagged": 0.4854368932038835,
+     "roc_auc": 0.8256179174871692,
+     "roc_auc_low": 0.5236027391858207,
+     "roc_auc_high": 0.9987684699063136,
+     "verdict": "not detected"
+    },
+    "F": {
+     "n": 16,
+     "n_records": 3,
+     "flagged": 0.1875,
+     "roc_auc": 0.7889531055039511,
+     "roc_auc_low": 0.6746726451371043,
+     "roc_auc_high": 0.9956336175857494,
+     "verdict": "too few"
+    },
+    "J": {
+     "n": 50,
+     "n_records": 1,
+     "flagged": 0.06,
+     "roc_auc": 0.5674809371967281,
+     "roc_auc_low": 0.5176793330605571,
+     "roc_auc_high": 0.6791407853219618,
+     "verdict": "not detected"
+    },
+    "L": {
+     "n": 2487,
+     "n_records": 1,
+     "flagged": 0.9991958182549256,
+     "roc_auc": 0.9983569908038645,
+     "roc_auc_low": 0.9955937368728791,
+     "roc_auc_high": 0.9998767165312954,
+     "verdict": "detected"
+    },
+    "Q": {
+     "n": 1,
+     "n_records": 1,
+     "flagged": 1.0,
+     "roc_auc": 1.0,
+     "roc_auc_low": 0.9999999999999999,
+     "roc_auc_high": 1.0,
+     "verdict": "too few"
+    },
+    "R": {
+     "n": 3980,
+     "n_records": 2,
+     "flagged": 0.9994974874371859,
+     "roc_auc": 0.9985828821774199,
+     "roc_auc_low": 0.9936607280679098,
+     "roc_auc_high": 0.9999972475892563,
+     "verdict": "detected"
+    },
+    "V": {
+     "n": 976,
+     "n_records": 7,
+     "flagged": 0.6834016393442623,
+     "roc_auc": 0.9662934978511022,
+     "roc_auc_low": 0.9285576054166796,
+     "roc_auc_high": 0.9994942946341877,
+     "verdict": "detected"
+    },
+    "a": {
+     "n": 16,
+     "n_records": 2,
+     "flagged": 0.75,
+     "roc_auc": 0.9924312006100097,
+     "roc_auc_low": 0.9832068031465582,
+     "roc_auc_high": 0.9973888366495198,
+     "verdict": "too few"
+    },
+    "e": {
+     "n": 16,
+     "n_records": 1,
+     "flagged": 0.0,
+     "roc_auc": 0.34487210591986694,
+     "roc_auc_low": 0.16794204865916246,
+     "roc_auc_high": 0.5270946893664011,
+     "verdict": "too few"
+    },
+    "nonblock": {
+     "n": 1281,
+     "n_records": 8,
+     "flagged": 0.6167056986729118,
+     "roc_auc": 0.9219114200193446,
+     "roc_auc_low": 0.8353573552121277,
+     "roc_auc_high": 0.9940812354248405,
+     "verdict": "detected"
+    }
+   },
+   "per_record": {
+    "A": {
+     "mitbih_101": {
+      "n": 3,
+      "flagged": 0.0
+     },
+     "mitbih_118": {
+      "n": 95,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 0.0
+     },
+     "mitbih_202": {
+      "n": 35,
+      "flagged": 0.14285714285714285
+     },
+     "mitbih_223": {
+      "n": 72,
+      "flagged": 0.0
+     }
+    },
+    "F": {
+     "mitbih_109": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 13,
+      "flagged": 0.07692307692307693
+     }
+    },
+    "J": {
+     "mitbih_234": {
+      "n": 50,
+      "flagged": 0.06
+     }
+    },
+    "L": {
+     "mitbih_109": {
+      "n": 2487,
+      "flagged": 0.9991958182549256
+     }
+    },
+    "Q": {
+     "mitbih_101": {
+      "n": 1,
+      "flagged": 1.0
+     }
+    },
+    "R": {
+     "mitbih_118": {
+      "n": 2157,
+      "flagged": 1.0
+     },
+     "mitbih_212": {
+      "n": 1823,
+      "flagged": 0.9989029072956664
+     }
+    },
+    "V": {
+     "mitbih_109": {
+      "n": 35,
+      "flagged": 0.9714285714285714
+     },
+     "mitbih_118": {
+      "n": 16,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 1,
+      "flagged": 1.0
+     },
+     "mitbih_202": {
+      "n": 18,
+      "flagged": 1.0
+     },
+     "mitbih_223": {
+      "n": 460,
+      "flagged": 0.3347826086956522
+     },
+     "mitbih_234": {
+      "n": 2,
+      "flagged": 0.0
+     }
+    },
+    "a": {
+     "mitbih_202": {
+      "n": 15,
+      "flagged": 0.8
+     },
+     "mitbih_223": {
+      "n": 1,
+      "flagged": 0.0
+     }
+    },
+    "e": {
+     "mitbih_223": {
+      "n": 16,
+      "flagged": 0.0
+     }
+    },
+    "nonblock": {
+     "mitbih_101": {
+      "n": 4,
+      "flagged": 0.25
+     },
+     "mitbih_109": {
+      "n": 37,
+      "flagged": 0.9459459459459459
+     },
+     "mitbih_118": {
+      "n": 111,
+      "flagged": 1.0
+     },
+     "mitbih_119": {
+      "n": 444,
+      "flagged": 1.0
+     },
+     "mitbih_121": {
+      "n": 2,
+      "flagged": 0.5
+     },
+     "mitbih_202": {
+      "n": 69,
+      "flagged": 0.5217391304347826
+     },
+     "mitbih_223": {
+      "n": 562,
+      "flagged": 0.27580071174377224
+     },
+     "mitbih_234": {
+      "n": 52,
+      "flagged": 0.057692307692307696
+     }
+    }
+   }
+  }
+ ]
+}

@@ -50,17 +50,20 @@ def score_recentred(model, cs, rows: np.ndarray) -> ScoredRecord | None:
         model.standardizer.mean = old
 
 
-def calibrated_pair(model, cs, n_cal: int):
+def calibrated_pair(model, cs, n_cal: int, n_center: int | None = None):
     """(plain, recentred) scored records split into (calibration, evaluated) parts, or None if the record has too few calibration cycles
-    or nothing is left to evaluate. Both variants use the same calibration cycles."""
+    or nothing is left to evaluate. Both variants use the same `n_cal` calibration cycles (they give the threshold and are removed from the
+    evaluation); the centre of the recentred variant is the mean of the first `n_center` of them (default: all of them; step 6.5b)."""
     rows = calibration_rows(model, cs, n_cal)
     if len(rows) == 0:
         return None
+    if n_center is not None and not 1 <= n_center <= n_cal:
+        raise EvaluationError(f"n_center must be between 1 and n_cal={n_cal}, got {n_center}")
     plain = score_record(model, cs)
     if plain is None:
         return None
     cal_index = cs.index[rows]
-    rec = score_recentred(model, cs, rows)
+    rec = score_recentred(model, cs, rows[:n_center] if n_center else rows)
     out = {"plain": split_calibration(plain, cal_index), "recentred": split_calibration(rec, cal_index)}
     if len(out["plain"][1].scores) == 0 or len(out["recentred"][1].scores) == 0:
         return None

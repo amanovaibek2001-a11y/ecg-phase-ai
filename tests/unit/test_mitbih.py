@@ -926,6 +926,122 @@ def test_evaluate_transfer_script_runs_end_to_end(mitdir, synthetic_dir, tmp_pat
     res = _json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
     assert res["split"] == "mitbih val" and res["n_cal"] == [5] and any(c["family"] == "conv_ae" for c in res["cells"])
     assert (out_dir / "comparisons.csv").read_text(encoding="utf-8").startswith("family,input,n_cal,comparison,metric")
+    quick = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_transfer.py"), *common, "--baselines", str(base), "--autoencoders", str(ae), "--seeds", "42", "43",
+                            "--n-cal", "6", "8", "--n-center", "3", "--no-compare", "--no-reference", "--out", str(tmp_path / "tr2")], capture_output=True, text=True, timeout=900)
+    assert quick.returncode == 0, quick.stderr
+    assert "centre from the first 3" in quick.stdout and "== calibration of 8 cycles" in quick.stdout and "T2-T1" not in quick.stdout and "pca" not in quick.stdout
+    res2 = _json.loads((tmp_path / "tr2" / "results.json").read_text(encoding="utf-8"))
+    assert res2["n_center"] == 3 and res2["compare"] is False
+
+
+def test_evaluate_label_rules_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+    import shutil
+
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    for ext in ("npz", "json"):
+        shutil.copy(sets / f"mitbih_100_cycles.{ext}", sets / f"mitbih_x3_cycles.{ext}")
+    meta = _json.loads(protocol.read_text(encoding="utf-8"))
+    meta["splits"]["val"] = ["x1", "x3"]
+    meta["group_of"]["x3"] = "mostly_normal"
+    protocol.write_text(_json.dumps(meta), encoding="utf-8")
+    ae, out_dir = tmp_path / "ae", tmp_path / "lr"
+    common = ["--protocol", str(protocol), "--synthetic", str(synthetic_dir), "--cycles", str(sets)]
+    for extra in ([], ["--arch", "conv"]):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / "train_autoencoder.py"), *common, "--out", str(ae), "--epochs", "2", "--device", "cpu", "--seeds", "42", "43", *extra],
+                             capture_output=True, text=True, timeout=900)
+        assert run.returncode == 0, run.stderr
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_label_rules.py"), "--protocol", str(protocol), "--cycles", str(sets), "--autoencoders", str(ae),
+                          "--seeds", "42", "43", "--bootstrap-n", "20", "--out", str(out_dir)], capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    for word in ("== label rules on MIT-BIH val", "S0", "S1", "S2", "S2-S0 ROC-AUC", "order of the threshold methods"):
+        assert word in out.stdout
+    res = _json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
+    assert res["split"] == "mitbih val" and res["method"] == "pct" and len(res["models"]) == 8
+    shares = {r: res["summary"][0]["rules"][r]["share_pathology"] for r in ("S0", "S1", "S2")}
+    assert shares["S2"] <= shares["S1"] + 1e-9  # blocks counted as normal cannot add pathology
+    assert (out_dir / "records.csv").read_text(encoding="utf-8").startswith("family,input,rule,record")
+
+
+def test_evaluate_beat_types_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+    import shutil
+
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    for ext in ("npz", "json"):
+        shutil.copy(sets / f"mitbih_100_cycles.{ext}", sets / f"mitbih_x3_cycles.{ext}")
+    meta = _json.loads(protocol.read_text(encoding="utf-8"))
+    meta["splits"]["val"] = ["x1", "x3"]
+    meta["group_of"]["x3"] = "mostly_normal"
+    protocol.write_text(_json.dumps(meta), encoding="utf-8")
+    ae, out_dir = tmp_path / "ae", tmp_path / "bt"
+    common = ["--protocol", str(protocol), "--synthetic", str(synthetic_dir), "--cycles", str(sets)]
+    for extra in ([], ["--arch", "conv"]):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / "train_autoencoder.py"), *common, "--out", str(ae), "--epochs", "2", "--device", "cpu", "--seeds", "42", "43", *extra],
+                             capture_output=True, text=True, timeout=900)
+        assert run.returncode == 0, run.stderr
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_beat_types.py"), "--protocol", str(protocol), "--cycles", str(sets), "--autoencoders", str(ae),
+                          "--seeds", "42", "43", "--bootstrap-n", "20", "--out", str(out_dir)], capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr
+    for word in ("== detection by the type of the own beat", "reference = strict-normal", "per record, share flagged"):
+        assert word in out.stdout
+    res = _json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
+    assert res["split"] == "mitbih val" and len(res["models"]) == 8 and res["rule"]["min_n"] == 30
+    assert (out_dir / "summary.csv").read_text(encoding="utf-8").startswith("family,input,type,name")
+
+
+def test_evaluate_models_test_once_runs_once_and_refuses_a_second_time(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+    import shutil
+
+    d, _ = mitdir
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    for ext in ("npz", "json"):
+        shutil.copy(sets / f"mitbih_100_cycles.{ext}", sets / f"mitbih_x3_cycles.{ext}")
+    meta = _json.loads(protocol.read_text(encoding="utf-8"))
+    meta["splits"]["val"] = ["x1", "x3"]
+    meta["group_of"]["x3"] = "mostly_normal"
+    protocol.write_text(_json.dumps(meta), encoding="utf-8")
+    base, ae = tmp_path / "base", tmp_path / "ae"
+    common = ["--protocol", str(protocol), "--synthetic", str(synthetic_dir), "--cycles", str(sets)]
+    meta["splits"] = {"train": ["x2"], "val": ["x1", "x3"], "test": ["100"]}  # for the test script: the raw record 100 stands in for a test record
+    test_protocol = tmp_path / "p_models_test.json"
+    test_protocol.write_text(_json.dumps(meta), encoding="utf-8")
+    for cmd in (["train_baselines.py", "--out", str(base)],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--seeds", "42", "43"],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--arch", "conv", "--seeds", "42", "43"]):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / cmd[0]), *common, *cmd[1:]], capture_output=True, text=True, timeout=900)
+        assert run.returncode == 0, run.stderr
+    report, marker, res = tmp_path / "r" / "report.txt", tmp_path / "m" / "done.json", tmp_path / "res"
+
+    def run_test(*extra, autoencoders=ae, marker_path=marker):
+        return subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_models_test_once.py"), "--dir", str(d), "--protocol", str(test_protocol), "--cycles", str(sets),
+                               "--test-dir", str(tmp_path / "tsets"), "--test-features", str(tmp_path / "tfeat"), "--config-dir", str(ROOT / "configs"),
+                               "--baselines", str(base), "--autoencoders", str(autoencoders), "--seeds", "42", "43", "--bootstrap-n", "20", "--types-bootstrap-n", "20",
+                               "--workers", "1", "--report", str(report), "--out", str(res), "--marker", str(marker_path), *extra], capture_output=True, text=True, timeout=900)
+
+    bad = run_test(autoencoders=tmp_path / "no_models", marker_path=tmp_path / "unused.json")  # a failed start does not use up the test split
+    assert bad.returncode == 1 and "missing models" in bad.stderr and not (tmp_path / "unused.json").exists() and not report.exists()
+
+    first = run_test()
+    assert first.returncode == 0, first.stderr
+    for word in ("TEST evaluation of the frozen models, 1 records: 100", "== label rule S0", "== events", "== label rule S2", "== detection by the type of the own beat", "== per record", "thresholds (from validation)"):
+        assert word in first.stdout
+    info = _json.loads(marker.read_text(encoding="utf-8"))
+    assert info["records"] == ["100"] and info["reruns"] == [] and info["method"] == "pct" and len(info["protocol"]) == 64
+    assert "mitbih_dense_ae_a_s42.pt" in info["models"] and len(info["thresholds"]) == 12 and "evaluation.yaml" in info["configs"]
+    assert len(_json.loads((res / "results.json").read_text(encoding="utf-8"))["models"]) == 12
+
+    report.write_text("kept", encoding="utf-8")
+    second = run_test()
+    assert second.returncode == 2 and "refused" in second.stderr and report.read_text(encoding="utf-8") == "kept"
+
+    forced = run_test("--force")
+    assert forced.returncode == 0, forced.stderr
+    assert len(_json.loads(marker.read_text(encoding="utf-8"))["reruns"]) == 1
 
 
 def test_evaluate_thresholds_says_when_models_are_missing(mitdir, synthetic_dir, tmp_path):
@@ -951,3 +1067,160 @@ def test_train_baselines_needs_synthetic_for_that_branch(mitdir, tmp_path):
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / "train_baselines.py"), "--branches", "synthetic", "--protocol", str(protocol),
                           "--cycles", str(tmp_path)], capture_output=True, text=True, timeout=60)
     assert out.returncode != 0 and "needs --synthetic" in out.stderr
+
+
+def test_train_sequence_models_script_trains_skips_and_forces(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    out = tmp_path / "seq"
+    cmd = [sys.executable, str(ROOT / "scripts" / "train_sequence_models.py"), "--protocol", str(protocol), "--cycles", str(sets), "--out", str(out),
+           "--ks", "1", "2", "--inputs", "a", "--seeds", "42", "--epochs", "2", "--device", "cpu"]
+    first = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+    assert first.returncode == 0, first.stderr
+    names = sorted(p.stem for p in out.glob("*.pt"))
+    assert names == ["mitbih_cnn_lstm_ae_k1_a_s42", "mitbih_cnn_lstm_ae_k2_a_s42", "mitbih_lstm_ae_k1_a_s42", "mitbih_lstm_ae_k2_a_s42"]
+    assert "trained 4 of 4 models" in first.stdout and "test split not used" in first.stdout
+    second = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+    assert second.returncode == 0 and second.stdout.count("exists, skipped") == 4 and "trained 0 of 4" in second.stdout
+    forced = subprocess.run(cmd + ["--force", "--archs", "lstm", "--ks", "2"], capture_output=True, text=True, timeout=900)
+    assert forced.returncode == 0 and "trained 1 of 1" in forced.stdout
+    bad = subprocess.run([*cmd[:-6], "--inputs", "a", "--seeds", "42", "--ks", "0", "--epochs", "1", "--device", "cpu"], capture_output=True, text=True, timeout=300)
+    assert bad.returncode == 1 and "context_k" in bad.stderr
+
+
+def test_evaluate_sequence_models_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+    import shutil
+
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    for ext in ("npz", "json"):
+        shutil.copy(sets / f"mitbih_100_cycles.{ext}", sets / f"mitbih_x3_cycles.{ext}")
+    meta = _json.loads(protocol.read_text(encoding="utf-8"))
+    meta["splits"]["val"] = ["x1", "x3"]
+    meta["group_of"]["x3"] = "mostly_normal"
+    protocol.write_text(_json.dumps(meta), encoding="utf-8")
+    ae, seq = tmp_path / "ae", tmp_path / "seq"
+    common = ["--protocol", str(protocol), "--cycles", str(sets)]
+    for cmd in (["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--seeds", "42", "43", "--synthetic", str(synthetic_dir)],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--arch", "conv", "--seeds", "42", "43", "--synthetic", str(synthetic_dir)],
+                ["train_sequence_models.py", "--out", str(seq), "--epochs", "2", "--device", "cpu", "--ks", "1", "2", "--seeds", "42", "43"]):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / cmd[0]), *common, *cmd[1:]], capture_output=True, text=True, timeout=900)
+        assert run.returncode == 0, run.stderr
+    out, report = tmp_path / "exp4", tmp_path / "r" / "exp4.txt"
+    cmd = [sys.executable, str(ROOT / "scripts" / "evaluate_sequence_models.py"), *common, "--sequence", str(seq), "--autoencoders", str(ae), "--ks", "1", "2", "--seeds", "42", "43",
+           "--bootstrap-n", "20", "--out", str(out), "--report", str(report)]
+    done = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+    assert done.returncode == 0, done.stderr
+    for word in ("== Exp. 4 on 2 MIT-BIH validation records (test split not opened)", "-- models", "-- comparisons", "-- is K > 1 useful?", "lstm_ae a K=2", "cnn_lstm_ae c_v1 K=1"):
+        assert word in done.stdout, word
+    res = _json.loads((out / "results.json").read_text(encoding="utf-8"))
+    assert res["step"] == "6.9" and res["split"] == "val" and res["seeds"] == [42, 43]
+    assert {"lstm_ae|a|1|42", "cnn_lstm_ae|c_v1|2|43", "dense_ae|a|1|42", "conv_ae|c_v1|1|43"} <= set(res["models"])
+    assert res["models"]["lstm_ae|a|2|42"]["training"]["epochs_run"] >= 1 and "K: lstm_ae a K=2 - K=1" in res["comparisons"] and "lstm_ae a K=2" in res["useful"]
+    assert (out / "models.csv").read_text(encoding="utf-8").startswith("family,input,K,seed") and report.exists()
+    assert "--ks must include 1" in subprocess.run([*cmd[:-6], "--ks", "2", "--seeds", "42"], capture_output=True, text=True).stderr
+
+
+def test_diagnose_sequence_models_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    seq = tmp_path / "seq"
+    common = ["--protocol", str(protocol), "--cycles", str(sets)]
+    run = subprocess.run([sys.executable, str(ROOT / "scripts" / "train_sequence_models.py"), *common, "--out", str(seq), "--epochs", "2", "--device", "cpu",
+                          "--ks", "1", "2", "--seeds", "42"], capture_output=True, text=True, timeout=900)
+    assert run.returncode == 0, run.stderr
+    out, report = tmp_path / "diag", tmp_path / "r" / "diag.txt"
+    cmd = [sys.executable, str(ROOT / "scripts" / "diagnose_sequence_models.py"), *common, "--sequence", str(seq), "--ks", "1", "2", "--seeds", "42", "--out", str(out), "--report", str(report)]
+    done = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+    assert done.returncode == 0, done.stderr
+    for word in ("== Diagnosis of Exp. 4", "test split not opened", "-- lstm_ae a: K = 1 reference", "mean |last", "max  |any", "normal last cycles with a pathological cycle"):
+        assert word in done.stdout, word
+    res = _json.loads((out / "results.json").read_text(encoding="utf-8"))
+    assert res["step"] == "6.9" and res["split"] == "val" and "lstm_ae|a|2|42" in res["models"] and "reference" in res["models"]["cnn_lstm_ae|a|1|42"]
+    assert set(res["models"]["lstm_ae|a|2|42"]) >= {"n", "mean|last", "last|last", "max|last", "mean|any", "max|any", "last|any", "smearing"} and report.exists()
+    assert "--ks must include 1" in subprocess.run([*cmd[:-9], "--ks", "2", "--seeds", "42"], capture_output=True, text=True).stderr
+
+
+def test_evaluate_noise_robustness_script_runs_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+
+    d, _ = mitdir
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    meta = _json.loads(protocol.read_text(encoding="utf-8"))
+    noise_protocol = tmp_path / "p_noise.json"
+    meta["splits"] = {"train": ["x1"], "val": ["100"], "test": ["x2"]}  # for this script: the raw record 100 stands in for a validation record
+    noise_protocol.write_text(_json.dumps(meta), encoding="utf-8")
+    base, ae = tmp_path / "base", tmp_path / "ae"
+    common = ["--protocol", str(protocol), "--synthetic", str(synthetic_dir), "--cycles", str(sets)]
+    for cmd in (["train_baselines.py", "--out", str(base)],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--seeds", "42", "43"],
+                ["train_autoencoder.py", "--out", str(ae), "--epochs", "2", "--device", "cpu", "--arch", "conv", "--seeds", "42", "43"]):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / cmd[0]), *common, *cmd[1:]], capture_output=True, text=True, timeout=900)
+        assert run.returncode == 0, run.stderr
+    report, out, noise = tmp_path / "r" / "exp6.txt", tmp_path / "exp6", tmp_path / "noise"
+
+    def run_noise(*extra, autoencoders=ae):
+        return subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate_noise_robustness.py"), "--dir", str(d), "--protocol", str(noise_protocol), "--cycles", str(sets),
+                               "--noise-dir", str(noise), "--baselines", str(base), "--autoencoders", str(autoencoders), "--seeds", "42", "43", "--kinds", "baseline", "mains",
+                               "--levels", "12", "--bootstrap-n", "20", "--workers", "1", "--report", str(report), "--out", str(out), *extra], capture_output=True, text=True, timeout=1800)
+
+    bad = run_noise(autoencoders=tmp_path / "nothing")
+    assert bad.returncode == 1 and "missing models" in bad.stderr and not report.exists()
+    done = run_noise()
+    assert done.returncode == 0, done.stderr
+    for word in ("== Exp. 6", "test split not opened", "baseline_12dB", "mains_12dB", "-- dense_ae a", "-- pca c_v1", "input C (V1) against input A", "NOT recalculated"):
+        assert word in done.stdout, word
+    res = _json.loads((out / "results.json").read_text(encoding="utf-8"))
+    assert res["step"] == "6.10" and res["split"] == "val" and res["experiment"] == "Exp. 6"
+    m = res["models"]["mitbih_dense_ae_a_s42"]
+    assert {"clean", "baseline_12dB", "mains_12dB"} <= set(m) and 0 <= m["baseline_12dB"]["roc_auc"] <= 1 and m["baseline_12dB"]["fpr"] is not None
+    assert res["cycle_counts"]["clean"]["cycles"] > 0 and (noise / "baseline_12dB" / "mitbih_100_cycles.npz").exists()
+    assert any("one record" in p or "at least 2 records" in p for p in res["problems"])  # one record: no intervals, said openly
+    thresholds_first = [m_["threshold"] for m_ in res["models"].values()]
+    again = run_noise()  # the cycle sets are reused, the numbers are the same
+    assert again.returncode == 0 and "(reused)" in again.stderr
+    assert [m_["threshold"] for m_ in _json.loads((out / "results.json").read_text(encoding="utf-8"))["models"].values()] == thresholds_first
+
+
+def test_replay_check_script_gives_identical_samples_end_to_end(mitdir, tmp_path):
+    d, _ = mitdir
+    protocol = _one_record_protocol(d, tmp_path)
+    run = subprocess.run([sys.executable, str(ROOT / "scripts" / "replay_check.py"), "--dir", str(d), "--protocol", str(protocol), "--records", "100",
+                          "--chunk-ms", "20", "37", "--paced-seconds", "2", "--speed", "50"], capture_output=True, text=True, timeout=300)
+    assert run.returncode == 0, run.stderr
+    for word in ("== Replay check", "20 ms: identical", "37 ms: identical", "lost 0", "slow reader", "consistent", "paced run", "result: all checks passed"):
+        assert word in run.stdout, word
+    bad = subprocess.run([sys.executable, str(ROOT / "scripts" / "replay_check.py"), "--dir", str(d / "nothing"), "--protocol", str(protocol), "--records", "100"],
+                         capture_output=True, text=True, timeout=300)
+    assert bad.returncode == 1 and "error:" in bad.stderr
+
+
+def test_stream_check_script_equals_offline_end_to_end(mitdir, synthetic_dir, tmp_path):
+    pytest.importorskip("torch")
+    import json as _json
+
+    d, _ = mitdir
+    protocol, sets = _trainable_sets(mitdir, synthetic_dir, tmp_path)
+    meta = _json.loads(protocol.read_text(encoding="utf-8"))
+    meta["splits"] = {"train": ["x1"], "val": ["100"], "test": ["x2"]}  # the raw record 100 stands in for a validation record
+    noise_protocol = tmp_path / "p_stream.json"
+    noise_protocol.write_text(_json.dumps(meta), encoding="utf-8")
+    ae = tmp_path / "ae"
+    run = subprocess.run([sys.executable, str(ROOT / "scripts" / "train_autoencoder.py"), "--protocol", str(protocol), "--synthetic", str(synthetic_dir), "--cycles", str(sets),
+                          "--out", str(ae), "--epochs", "2", "--device", "cpu", "--seeds", "42", "43"], capture_output=True, text=True, timeout=900)
+    assert run.returncode == 0, run.stderr
+    report, out = tmp_path / "r" / "stream.txt", tmp_path / "stream"
+    cmd = [sys.executable, str(ROOT / "scripts" / "stream_check.py"), "--dir", str(d), "--protocol", str(noise_protocol), "--cycles", str(sets), "--model", str(ae / "mitbih_dense_ae_a_s42"),
+           "--chunk-ms", "50", "37", "--workers", "1", "--report", str(report), "--out", str(out)]
+    done = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+    assert done.returncode == 0, done.stdout + done.stderr
+    for word in ("== Streaming against offline", "test split not opened", "chunk 50 ms", "chunk 37 ms", "missing 0, extra 0", "known_at equal True", "result: streaming equals offline in all 2 runs"):
+        assert word in done.stdout, word
+    res = _json.loads((out / "results.json").read_text(encoding="utf-8"))
+    assert res["step"] == "7.2" and res["split"] == "val" and len(res["records"]["100"]) == 2 and report.exists()
+    bad = subprocess.run([*cmd[:cmd.index("--model") + 1], str(ae / "nothing"), *cmd[cmd.index("--model") + 2:]], capture_output=True, text=True, timeout=300)
+    assert bad.returncode == 1 and "model not found" in bad.stderr

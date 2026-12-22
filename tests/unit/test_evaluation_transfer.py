@@ -99,3 +99,17 @@ def test_calibration_threshold_is_mean_plus_c_sd():
     cal = ScoredRecord("r", np.arange(5), np.array([1.0, 2.0, 3.0, 4.0, 5.0]), np.zeros(5, int), np.ones(5, bool), np.arange(5.0), np.ones(5), np.arange(5.0))
     expected = 3.0 + config.thresholds.std_factor * np.std([1, 2, 3, 4, 5])
     assert calibration_threshold(cal, config.thresholds) == pytest.approx(expected)
+
+
+def test_calibrated_pair_centres_on_the_first_n_center_cycles(patched):
+    cs = make_cs()
+    all5 = calibrated_pair(FakeModel(), cs, 5)["recentred"][1].scores
+    first3 = calibrated_pair(FakeModel(), cs, 5, n_center=3)["recentred"][1].scores
+    assert not np.allclose(all5, first3)  # mean of cycles 0..4 is 2, of 0..2 is 1: another centre, other scores
+    only = calibrated_pair(FakeModel(), cs, 5, n_center=3)
+    assert len(only["plain"][0].scores) == 5 and len(only["plain"][1].scores) == 25  # the threshold still has all 5 cycles, all 5 are left out
+
+
+def test_calibrated_pair_refuses_a_centre_larger_than_the_calibration(patched):
+    with pytest.raises(EvaluationError):
+        calibrated_pair(FakeModel(), make_cs(), 5, n_center=6)

@@ -1,0 +1,79 @@
+== Exp. 4 on 10 MIT-BIH validation records (test split not opened); 3 seeds; 2324 s
+   input a: compared on 22089 cycles that have a complete window of K=10 (0.41 % of the cycles of the K=1 models left out)
+   input c_v1: compared on 22089 cycles that have a complete window of K=10 (0.41 % of the cycles of the K=1 models left out)
+-- models (mean over seeds, range in brackets); FPR, recall: percentile threshold from the other records
+   model                      ROC-AUC           range  PR-AUC  recall    FPR  seeds  epoch limit reached
+   cnn_lstm_ae a K=1            0.986   (0.986-0.988)   0.981   0.927  0.013      3  2 of 3
+   cnn_lstm_ae a K=5            0.931   (0.922-0.936)   0.836   0.181  0.066      3  0 of 3
+   cnn_lstm_ae a K=10           0.910   (0.898-0.922)   0.820   0.293  0.067      3  0 of 3
+   conv_ae a K=1                0.985   (0.983-0.987)   0.983   0.937  0.014      3  0 of 3
+   dense_ae a K=1               0.983   (0.981-0.984)   0.980   0.925  0.013      3  0 of 3
+   lstm_ae a K=1                0.985   (0.984-0.987)   0.983   0.937  0.013      3  0 of 3
+   lstm_ae a K=5                0.920   (0.919-0.920)   0.812   0.200  0.068      3  0 of 3
+   lstm_ae a K=10               0.914   (0.912-0.916)   0.828   0.298  0.067      3  0 of 3
+   cnn_lstm_ae c_v1 K=1         0.984   (0.983-0.986)   0.982   0.949  0.012      3  2 of 3
+   cnn_lstm_ae c_v1 K=5         0.926   (0.922-0.929)   0.831   0.220  0.069      3  0 of 3
+   cnn_lstm_ae c_v1 K=10        0.914   (0.913-0.915)   0.834   0.316  0.067      3  0 of 3
+   conv_ae c_v1 K=1             0.986   (0.986-0.987)   0.984   0.941  0.016      3  0 of 3
+   dense_ae c_v1 K=1            0.982   (0.981-0.983)   0.980   0.931  0.013      3  0 of 3
+   lstm_ae c_v1 K=1             0.985   (0.982-0.988)   0.981   0.944  0.012      3  0 of 3
+   lstm_ae c_v1 K=5             0.921   (0.920-0.923)   0.819   0.209  0.069      3  0 of 3
+   lstm_ae c_v1 K=10            0.917   (0.915-0.919)   0.836   0.324  0.067      3  0 of 3
+-- comparisons (a - b, per seed paired bootstrap over records; rule of TD-47: shown if the interval excludes 0 in >= 80 % of the seeds)
+   K: lstm_ae a K=5 - K=1
+      dROC-AUC -0.0656 (interval -0.173..-0.006) gain 0/3 loss 3/3 -> loss shown; dPR-AUC -0.1711 gain 0/3 loss 3/3 -> loss shown; common cycles 22089
+   K: lstm_ae a K=10 - K=1
+      dROC-AUC -0.0711 (interval -0.192..-0.005) gain 0/3 loss 3/3 -> loss shown; dPR-AUC -0.1551 gain 0/3 loss 3/3 -> loss shown; common cycles 22089
+   K: cnn_lstm_ae a K=5 - K=1
+      dROC-AUC -0.0559 (interval -0.173..-0.003) gain 0/3 loss 3/3 -> loss shown; dPR-AUC -0.1448 gain 0/3 loss 3/3 -> loss shown; common cycles 22089
+   K: cnn_lstm_ae a K=10 - K=1
+      dROC-AUC -0.0765 (interval -0.215..-0.004) gain 0/3 loss 3/3 -> loss shown; dPR-AUC -0.1608 gain 0/3 loss 3/3 -> loss shown; common cycles 22089
+   architecture: lstm_ae - cnn_lstm_ae a K=1
+      dROC-AUC -0.0011 (interval -0.016..+0.009) gain 0/3 loss 0/3 -> not shown; dPR-AUC +0.0020 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   architecture: lstm_ae - cnn_lstm_ae a K=5
+      dROC-AUC -0.0109 (interval -0.058..+0.012) gain 0/3 loss 0/3 -> not shown; dPR-AUC -0.0243 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   architecture: lstm_ae - cnn_lstm_ae a K=10
+      dROC-AUC +0.0043 (interval -0.022..+0.070) gain 0/3 loss 0/3 -> not shown; dPR-AUC +0.0077 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   reference: lstm_ae K=1 - dense_ae a
+      dROC-AUC +0.0024 (interval -0.003..+0.014) gain 0/3 loss 0/3 -> not shown; dPR-AUC +0.0028 gain 1/3 loss 0/3 -> not shown; common cycles 22089
+   reference: cnn_lstm_ae K=1 - conv_ae a
+      dROC-AUC +0.0012 (interval -0.013..+0.023) gain 0/3 loss 0/3 -> not shown; dPR-AUC -0.0020 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   K: lstm_ae c_v1 K=5 - K=1
+      dROC-AUC -0.0634 (interval -0.171..-0.002) gain 0/3 loss 3/3 -> loss shown; dPR-AUC -0.1627 gain 0/3 loss 3/3 -> loss shown; common cycles 22089
+   K: lstm_ae c_v1 K=10 - K=1
+      dROC-AUC -0.0680 (interval -0.188..-0.004) gain 0/3 loss 3/3 -> loss shown; dPR-AUC -0.1454 gain 0/3 loss 3/3 -> loss shown; common cycles 22089
+   K: cnn_lstm_ae c_v1 K=5 - K=1
+      dROC-AUC -0.0583 (interval -0.168..+0.000) gain 0/3 loss 2/3 -> not shown; dPR-AUC -0.1505 gain 0/3 loss 3/3 -> loss shown; common cycles 22089
+   K: cnn_lstm_ae c_v1 K=10 - K=1
+      dROC-AUC -0.0699 (interval -0.192..-0.005) gain 0/3 loss 3/3 -> loss shown; dPR-AUC -0.1472 gain 0/3 loss 3/3 -> loss shown; common cycles 22089
+   architecture: lstm_ae - cnn_lstm_ae c_v1 K=1
+      dROC-AUC +0.0005 (interval -0.011..+0.027) gain 0/3 loss 0/3 -> not shown; dPR-AUC -0.0002 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   architecture: lstm_ae - cnn_lstm_ae c_v1 K=5
+      dROC-AUC -0.0045 (interval -0.021..+0.019) gain 0/3 loss 0/3 -> not shown; dPR-AUC -0.0124 gain 0/3 loss 1/3 -> not shown; common cycles 22089
+   architecture: lstm_ae - cnn_lstm_ae c_v1 K=10
+      dROC-AUC +0.0024 (interval -0.026..+0.024) gain 0/3 loss 0/3 -> not shown; dPR-AUC +0.0016 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   reference: lstm_ae K=1 - dense_ae c_v1
+      dROC-AUC +0.0027 (interval -0.005..+0.040) gain 0/3 loss 0/3 -> not shown; dPR-AUC +0.0010 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   reference: cnn_lstm_ae K=1 - conv_ae c_v1
+      dROC-AUC -0.0022 (interval -0.019..+0.006) gain 0/3 loss 1/3 -> not shown; dPR-AUC -0.0019 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   phase: lstm_ae K=1 c_v1 - a
+      dROC-AUC -0.0007 (interval -0.015..+0.018) gain 0/3 loss 0/3 -> not shown; dPR-AUC -0.0015 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   phase: lstm_ae K=5 c_v1 - a
+      dROC-AUC +0.0016 (interval -0.009..+0.015) gain 0/3 loss 0/3 -> not shown; dPR-AUC +0.0069 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   phase: lstm_ae K=10 c_v1 - a
+      dROC-AUC +0.0025 (interval -0.014..+0.022) gain 0/3 loss 0/3 -> not shown; dPR-AUC +0.0082 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   phase: cnn_lstm_ae K=1 c_v1 - a
+      dROC-AUC -0.0023 (interval -0.021..+0.005) gain 0/3 loss 1/3 -> not shown; dPR-AUC +0.0007 gain 0/3 loss 1/3 -> not shown; common cycles 22089
+   phase: cnn_lstm_ae K=5 c_v1 - a
+      dROC-AUC -0.0048 (interval -0.046..+0.023) gain 0/3 loss 0/3 -> not shown; dPR-AUC -0.0050 gain 0/3 loss 0/3 -> not shown; common cycles 22089
+   phase: cnn_lstm_ae K=10 c_v1 - a
+      dROC-AUC +0.0043 (interval -0.018..+0.055) gain 0/3 loss 1/3 -> not shown; dPR-AUC +0.0144 gain 1/3 loss 0/3 -> not shown; common cycles 22089
+-- is K > 1 useful? (gain shown for ROC-AUC and PR-AUC, and the median FPR not higher than at K=1)
+   lstm_ae a K=5            ROC gain no, PR gain no, FPR 0.069 vs 0.013 at K=1 -> not shown to be useful
+   lstm_ae a K=10           ROC gain no, PR gain no, FPR 0.067 vs 0.013 at K=1 -> not shown to be useful
+   cnn_lstm_ae a K=5        ROC gain no, PR gain no, FPR 0.067 vs 0.013 at K=1 -> not shown to be useful
+   cnn_lstm_ae a K=10       ROC gain no, PR gain no, FPR 0.067 vs 0.013 at K=1 -> not shown to be useful
+   lstm_ae c_v1 K=5         ROC gain no, PR gain no, FPR 0.070 vs 0.012 at K=1 -> not shown to be useful
+   lstm_ae c_v1 K=10        ROC gain no, PR gain no, FPR 0.067 vs 0.012 at K=1 -> not shown to be useful
+   cnn_lstm_ae c_v1 K=5     ROC gain no, PR gain no, FPR 0.069 vs 0.012 at K=1 -> not shown to be useful
+   cnn_lstm_ae c_v1 K=10    ROC gain no, PR gain no, FPR 0.068 vs 0.012 at K=1 -> not shown to be useful
