@@ -1,0 +1,31 @@
+== Detection state machine on streamed validation records: 10 records (test split not opened); model models/autoencoders/mitbih_dense_ae_a_s42; chunk 50 ms; 99 s
+   k = 2 of m = 3, hysteresis 3 cycles (configs/evaluation.yaml); (b) calibrates on the first N = 30 cycles; threshold (a) = percentile 99 of the clean normal scores of the OTHER records
+   record 101: threshold (a) 0.090; (b) ratio 1.45 -> 0.131; live alarms (a) 5, (b) 3; detector = offline rule: OK
+   record 109: threshold (a) 0.088; (b) ratio 2.00 -> 0.177; live alarms (a) 1, (b) 1; detector = offline rule: OK
+   record 118: threshold (a) 0.088; (b) ratio 2.00 -> 0.177; live alarms (a) 1, (b) 1; detector = offline rule: OK
+   record 119: threshold (a) 0.093; (b) ratio 1.66 -> 0.154; live alarms (a) 81, (b) 81; detector = offline rule: OK
+   record 121: threshold (a) 0.086; (b) ratio 1.57 -> 0.136; live alarms (a) 5, (b) 2; detector = offline rule: OK
+   record 123: threshold (a) 0.092; (b) ratio 2.00 -> 0.184; live alarms (a) 0, (b) 0; detector = offline rule: OK
+   record 202: threshold (a) 0.075; (b) ratio 0.50 -> 0.037; live alarms (a) 21, (b) 33; detector = offline rule: OK
+   record 212: threshold (a) 0.080; (b) ratio 2.00 -> 0.159; live alarms (a) 24, (b) 32; detector = offline rule: OK
+   record 223: threshold (a) 0.094; (b) ratio 0.50 -> 0.047; live alarms (a) 11, (b) 30; detector = offline rule: OK
+   record 234: threshold (a) 0.099; (b) ratio 0.50 -> 0.049; live alarms (a) 1, (b) 3; detector = offline rule: OK
+
+events on the labelled cycles (TD-46), pooled over the records without continuous pathology; the threshold of each record from the others:
+   offline (saved cycle sets, step 6.4 way): events 92/272 (sensitivity 0.34), false alarms 21 = 7.1/h over 2.94 h, latency median 3.26 s (p95 15.76), repeat alarms 7
+   streamed, (a) fixed threshold: events 92/272 (sensitivity 0.34), false alarms 21 = 7.1/h over 2.94 h, latency median 3.26 s (p95 15.76), repeat alarms 7
+   streamed, (b) calibrated on 30 cycles: events 109/272 (sensitivity 0.40), false alarms 29 = 9.9/h over 2.94 h, latency median 3.26 s (p95 13.87), repeat alarms 10
+
+event log of record 101 (a), first 10 changes (sample = when the cycle is known):
+   #0 cycle 1 at sample 751: CALIBRATION -> NORMAL (first scored cycle (fixed threshold)); score 0.015
+   #1 cycle 131 at sample 40997: NORMAL -> WARNING (suspicious cycle); score 0.105
+   #2 cycle 132 at sample 41286: WARNING -> ANOMALY (alarm confirmed: 2 of the last 3 cycles suspicious); score 0.275
+   #3 cycle 135 at sample 42146: ANOMALY -> NORMAL (alarm cleared: 3 normal cycles in a row); score 0.058
+   #4 cycle 155 at sample 47965: NORMAL -> WARNING (suspicious cycle); score 0.261
+   #5 cycle 157 at sample 48538: WARNING -> ANOMALY (alarm confirmed: 2 of the last 3 cycles suspicious); score 0.131
+   #6 cycle 165 at sample 50836: ANOMALY -> NORMAL (alarm cleared: 3 normal cycles in a row); score 0.086
+   #7 cycle 166 at sample 51135: NORMAL -> WARNING (suspicious cycle); score 0.131
+   #8 cycle 168 at sample 51708: WARNING -> ANOMALY (alarm confirmed: 2 of the last 3 cycles suspicious); score 0.102
+   #9 cycle 171 at sample 52533: ANOMALY -> NORMAL (alarm cleared: 3 normal cycles in a row); score 0.053
+
+result: the detector equals the offline alarm rule in 10 of 10 records
